@@ -35,6 +35,13 @@ Computed WCAG contrast (all ≥ 4.5:1 for text use): ink/paper 15.9 · ink-3/pap
   - `ScrollTrigger.refresh()` runs after setup, `document.fonts.ready`, window `load` and lazy image loads (debounced 150ms); `ignoreMobileResize` is on.
   - The header reaches its floating-capsule state with opacity/transform only (zero CLS). The mobile menu panel is portalled to `<body>` because the header's content row is transformed when scrolled.
   - Measured in headless Edge: 1.0px largest idle frame-to-frame backdrop move, CLS 0, p95 scroll frame 18.7ms.
+- **Responsive audit (2026-11-28):**
+  - Audited 16 representative routes at 320, 375, 390, 844×390 (landscape), 768, 1024, 1280, 1440 and 1920 CSS px. No page-wide horizontal overflow, clipped text, broken or stretched images.
+  - Service-page entry rows wrap the kind badge under long names (previously overflowed at 320px).
+  - The mobile menu keeps the toggle ("Close menu") inside its focus cycle. It is compact on short (landscape) screens, respects safe-area insets and uses `overscroll-contain`.
+  - Hit areas: breadcrumbs ≥24px; standalone text links ("View all", "All services", matrix guide link) ≥44px; form checkboxes 18px inside 48px labels and no longer shrink.
+  - The pillar-card focus ring is drawn inset, so `overflow-hidden` no longer clips it.
+  - Reflow verified at 200% and 400% zoom equivalents (640 / 320 CSS px).
 - **Motion and images:** photos are never hidden with opacity. Hero and header backdrops use a scale-settle only. Framed images use a clip-path wipe (`data-reveal="image"`). Any reveal block or stagger child that contains a photo moves but does not fade, and the CSS pre-hide skips such blocks via `:has([data-media-slot])`. SplitText word masks are padded so italic glyphs are not clipped.
 - **Navigation:** Home link first (active only on `/` via `isActivePath`), in desktop and mobile menus.
 - **Trust band:** text-only framework names, marquee pauses on hover/focus and is static under reduced motion; duplicate copy is `aria-hidden`; explicit no-affiliation statement.

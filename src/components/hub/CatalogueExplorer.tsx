@@ -80,6 +80,16 @@ export function CatalogueExplorer() {
     }).map((r) => r.entry);
   }, [deferredQ, filters.kind, filters.domain, filters.jurisdiction]);
 
+  const grouped = useMemo(
+    () =>
+      DOMAINS.map((domain, i) => ({
+        domain,
+        num: String(i + 1).padStart(2, "0"),
+        items: results.filter((e) => e.domain === domain.slug),
+      })).filter((g) => g.items.length > 0),
+    [results],
+  );
+
   const active = filters.q !== "" || filters.kind !== "all" || filters.domain !== "all" || filters.jurisdiction !== "all";
   const set = <K extends keyof Filters>(key: K, value: Filters[K]) => setFilters((f) => ({ ...f, [key]: value }));
 
@@ -92,7 +102,7 @@ export function CatalogueExplorer() {
 
   // Filter feedback: a short settle on the visible results whenever the result
   // set changes (skipped on first render and under reduced motion).
-  const listRef = useRef<HTMLUListElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
   const resultKey = results.map((r) => r.slug).join(",");
   const firstRun = useRef(true);
   useGSAP(
@@ -102,10 +112,12 @@ export function CatalogueExplorer() {
         return;
       }
       if (!listRef.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const cards = listRef.current.querySelectorAll("li");
+      if (!cards.length) return;
       gsap.fromTo(
-        listRef.current.children,
+        cards,
         { opacity: 0.35, y: 10 },
-        { opacity: 1, y: 0, duration: 0.45, ease: "power3.out", stagger: { each: 0.025, amount: 0.3 }, clearProps: "transform" },
+        { opacity: 1, y: 0, duration: 0.45, ease: "power3.out", stagger: { each: 0.02, amount: 0.25 }, clearProps: "transform" },
       );
     },
     { dependencies: [resultKey], scope: listRef },
@@ -176,9 +188,9 @@ export function CatalogueExplorer() {
         </div>
       </form>
 
-      <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-b-2 border-ink pb-4">
+      <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-b-2 border-ink pb-4">
         <p className="font-mono text-xs tracking-[0.08em] text-ink-2" role="status" aria-live="polite">
-          {results.length} of {CATALOGUE.length} subjects
+          {results.length} of {CATALOGUE.length} standards &amp; frameworks
           {filters.domain !== "all" && <> · {DOMAIN_BY_SLUG[filters.domain].short}</>}
         </p>
         {active && (
@@ -190,7 +202,7 @@ export function CatalogueExplorer() {
 
       {results.length === 0 ? (
         <div className="py-16 text-center">
-          <p className="font-display text-title">No subjects match those filters.</p>
+          <p className="font-display text-title">No standards or frameworks match those filters.</p>
           <p className="mt-3 text-ink-2">
             Try a broader search, or{" "}
             <Link href="/contact" className="text-signal underline underline-offset-4">
@@ -200,27 +212,42 @@ export function CatalogueExplorer() {
           </p>
         </div>
       ) : (
-        <ul ref={listRef} className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {results.map((e) => (
-            <li key={e.slug} className="card-lift group relative flex flex-col rounded-xl border border-line bg-white p-6">
-              <div className="flex items-center justify-between gap-3">
-                <KindBadge kind={e.kind} />
-                <span className="font-mono text-[0.6875rem] tracking-[0.06em] text-ink-3">{e.jurisdiction}</span>
+        <div ref={listRef} className="mt-10 space-y-14">
+          {grouped.map(({ domain, num, items }) => (
+            <section key={domain.slug} aria-labelledby={`domain-${domain.slug}`}>
+              <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-rule pb-3">
+                <h2 id={`domain-${domain.slug}`} className="font-display text-title text-ink">
+                  <span className="mr-3 font-mono text-xs text-signal">{num}</span>
+                  {domain.short}
+                </h2>
+                <span className="font-mono text-xs text-ink-3">
+                  {items.length} {items.length === 1 ? "entry" : "entries"}
+                </span>
               </div>
-              <h3 className="mt-5 font-display text-xl leading-tight">
-                <Link href={`/standards/${e.slug}`} className="after:absolute after:inset-0 after:rounded-xl group-hover:text-signal">
-                  {e.name}
-                </Link>
-              </h3>
-              <p className="mt-1 text-sm text-ink-3">{e.subject}</p>
-              <p className="mt-4 line-clamp-3 text-sm leading-relaxed text-ink-2">{e.summary}</p>
-              <div className="mt-auto flex items-center justify-between border-t border-rule pt-4 mt-6">
-                <StatusBadge status={e.status} />
-                <span className="font-mono text-[0.6875rem] text-ink-3">{DOMAIN_BY_SLUG[e.domain].short}</span>
-              </div>
-            </li>
+              <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {items.map((e) => (
+                  <li key={e.slug} className="card-lift group relative flex flex-col rounded-xl border border-line bg-white p-6">
+                    <div className="flex items-center justify-between gap-3">
+                      <KindBadge kind={e.kind} />
+                      <span className="font-mono text-[0.6875rem] tracking-[0.06em] text-ink-3">{e.jurisdiction}</span>
+                    </div>
+                    <h3 className="mt-5 font-display text-xl leading-tight">
+                      <Link href={`/standards/${e.slug}`} className="after:absolute after:inset-0 after:rounded-xl group-hover:text-signal">
+                        {e.name}
+                      </Link>
+                    </h3>
+                    <p className="mt-1 text-sm text-ink-3">{e.subject}</p>
+                    <p className="mt-4 line-clamp-3 text-sm leading-relaxed text-ink-2">{e.summary}</p>
+                    <div className="mt-auto flex items-center justify-between border-t border-rule pt-4 mt-6">
+                      <StatusBadge status={e.status} />
+                      <span className="font-mono text-[0.6875rem] text-ink-3">{domain.short}</span>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </section>
           ))}
-        </ul>
+        </div>
       )}
     </div>
   );

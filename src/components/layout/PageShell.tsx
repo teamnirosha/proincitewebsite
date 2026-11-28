@@ -104,7 +104,7 @@ export function PageHeader({
         className="bg-register-night pointer-events-none absolute inset-0 -z-10 [mask-image:radial-gradient(ellipse_at_30%_30%,black_10%,transparent_70%)]"
         aria-hidden="true"
       />
-      <Container className="relative pt-10 pb-16 md:pt-14 md:pb-24">
+      <Container className="relative pt-10 pb-12 md:pt-12 md:pb-16">
         <div data-hero-item>
           <Breadcrumbs crumbs={crumbs} tone="night" />
         </div>

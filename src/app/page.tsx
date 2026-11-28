@@ -1,9 +1,7 @@
 import Link from "next/link";
 import { ContextIcon, type ContextIconName } from "@/components/brand/ContextIcon";
 import { PillarGlyph } from "@/components/brand/PillarGlyph";
-import { ControlMatrix } from "@/components/home/ControlMatrix";
 import { CtaBand } from "@/components/home/CtaBand";
-import { EditorialFigure } from "@/components/art/EditorialFigure";
 import { MediaSlot } from "@/components/art/MediaSlot";
 import { PILLAR_MEDIA } from "@/content/media";
 import { TrustBand } from "@/components/home/TrustBand";
@@ -18,6 +16,7 @@ import { DOMAINS, KINDS } from "@/content/taxonomy";
 import type { DomainSlug } from "@/content/types";
 import { pageMetadata } from "@/lib/seo";
 import { SITE } from "@/lib/site";
+import { twoTone } from "@/lib/two-tone";
 
 export const metadata = pageMetadata({
   title: "Proincite Consulting — Standards, assurance & certification readiness",
@@ -43,28 +42,28 @@ const CONTEXT: { n: string; t: string; b: string; icon: ContextIconName; tag: st
     icon: "requests",
     tag: "Due diligence",
     t: "Every buyer asks differently",
-    b: "One enterprise customer wants an ISO certificate, the next an attestation report, a third a 300-line questionnaire. Without a common control base, each request becomes its own project.",
+    b: "ISO certificates, SOC reports, and long questionnaires each become separate projects without one shared control base.",
   },
   {
     n: "ii.",
     icon: "borders",
     tag: "Cross-border",
     t: "Regulation now crosses borders",
-    b: "Indian providers serving US clients and US firms with Indian operations sit under overlapping privacy, security and sector rules — often discovered late, through a contract clause.",
+    b: "Indian providers with US clients—and US firms with Indian teams—face overlapping security and privacy mandates.",
   },
   {
     n: "iii.",
     icon: "system",
     tag: "Operations",
     t: "Documents are not a system",
-    b: "Programs built to pass an audit produce binders nobody follows. The first surveillance visit, incident or due-diligence call exposes the difference.",
+    b: "Binders built only to pass an audit break down during surveillance visits, incidents, and buyer reviews.",
   },
   {
     n: "iv.",
     icon: "ai",
     tag: "Emerging",
     t: "AI has joined the agenda",
-    b: "Boards and customers now ask how AI is governed. New management-system standards and frameworks exist; practical, proportionate implementation is still rare.",
+    b: "Boards and enterprise buyers now expect practical AI governance alongside security and privacy controls.",
   },
 ];
 
@@ -178,10 +177,9 @@ export default function HomePage() {
             <h1 id="hero-title" data-hero-item data-hero-split className="mt-5 font-display text-display font-light">
               Assurance that holds up <em className="font-normal text-signal-on-ink">under scrutiny.</em>
             </h1>
-            <p data-hero-item className="mt-5 max-w-xl text-lede text-mist">
-              Proincite helps organizations in India and the United States decide which standards matter, build management
-              systems their people can run, and arrive at every audit, appraisal and customer review with evidence that
-              stands on its own.
+            <p data-hero-item className="mt-5 max-w-lg text-lede text-mist">
+              Practical standards, security and governance systems for organizations in India and the United States — built to
+              stand up at every audit.
             </p>
             <div data-hero-item className="mt-7 flex flex-wrap gap-3">
               <ButtonLink href="/contact" variant="light" magnetic>
@@ -277,23 +275,22 @@ export default function HomePage() {
                 <span className="h-px w-10 bg-signal" aria-hidden="true" />
                 Four pressures we see in most engagements
               </div>
-              <EditorialFigure slot="contextEditorial" aspect="aspect-[5/4]" className="mt-10 hidden max-w-md lg:block" />
             </div>
           </div>
-          <ul data-reveal-stagger className="grid gap-5 sm:grid-cols-2 lg:col-span-7">
-            {CONTEXT.map((item, i) => (
-              <li key={item.n} className={`card-lift surface-card flex flex-col rounded-2xl p-7 ${i % 2 === 1 ? "sm:translate-y-10" : ""}`}>
+          <ul data-reveal-stagger className="grid items-start gap-4 sm:grid-cols-2 lg:col-span-7 lg:self-start">
+            {CONTEXT.map((item) => (
+              <li key={item.n} className="card-lift surface-card flex flex-col rounded-2xl p-5">
                 <div className="flex items-center justify-between">
-                  <span className="inline-flex size-12 items-center justify-center rounded-xl bg-paper-2 text-ink">
-                    <ContextIcon name={item.icon} className="size-7" />
+                  <span className="inline-flex size-10 items-center justify-center rounded-xl bg-paper-2 text-ink">
+                    <ContextIcon name={item.icon} className="size-5" />
                   </span>
-                  <span className="font-display text-2xl text-signal italic" aria-hidden="true">
+                  <span className="font-display text-xl text-signal italic" aria-hidden="true">
                     {item.n}
                   </span>
                 </div>
-                <p className="mt-6 font-mono text-[0.6875rem] tracking-[0.12em] text-verdigris uppercase">{item.tag}</p>
-                <h3 className="mt-2 font-display text-[1.375rem] leading-tight">{item.t}</h3>
-                <p className="mt-3 leading-relaxed text-ink-2">{item.b}</p>
+                <p className="mt-4 font-mono text-[0.6875rem] tracking-[0.12em] text-verdigris uppercase">{item.tag}</p>
+                <h3 className="mt-1.5 font-display text-xl leading-tight">{item.t}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-ink-2">{item.b}</p>
               </li>
             ))}
           </ul>
@@ -318,78 +315,51 @@ export default function HomePage() {
             </Link>
           </div>
 
-          <ol data-reveal-stagger className="mt-16 grid gap-5 md:grid-cols-2">
+          <ol data-reveal-stagger className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {PILLARS.map((p) => (
               <li key={p.slug} className="card-lift group flex flex-col overflow-hidden rounded-2xl border border-line bg-white">
-                {/* Visual header: photograph with smooth hover zoom (transform only). */}
-                <div className="relative aspect-[16/7] overflow-hidden" aria-hidden="true">
+                {/* Visual header: compact photograph with smooth hover zoom. */}
+                <div className="relative h-40 overflow-hidden" aria-hidden="true">
                   <MediaSlot
                     slot={PILLAR_MEDIA[p.slug]}
-                    sizes="(min-width: 768px) 50vw, 100vw"
+                    sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
                     className="transition-transform duration-[1100ms] ease-[var(--ease-out-quint)] group-hover:scale-[1.06]"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-night/55 via-night/10 to-transparent" />
-                  <span className="absolute top-4 left-5 rounded-full bg-night/60 px-2.5 py-1 font-mono text-xs text-paper backdrop-blur-sm">
+                  <span className="absolute top-3.5 left-4 rounded-full bg-night/60 px-2.5 py-0.5 font-mono text-xs text-paper backdrop-blur-sm">
                     {p.index}
                   </span>
-                  <PillarGlyph pillar={p.slug} className="absolute right-5 bottom-4 size-11 rounded-xl bg-white/90 p-1.5 text-ink shadow-[var(--shadow-card)]" />
+                  <PillarGlyph pillar={p.slug} className="absolute right-4 bottom-3.5 size-9 rounded-lg bg-white/90 p-1.5 text-ink shadow-[var(--shadow-card)]" />
                 </div>
-                <div className="flex flex-1 flex-col p-7 md:p-9">
-                <h3 className="font-display text-title">
-                  <Link
-                    href={`/services/${p.slug}`}
-                    className="after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-signal"
-                  >
-                    {p.name}
-                  </Link>
-                </h3>
-                <p className="mt-2 font-display text-lg text-ink-3 italic">{p.tagline}</p>
-                <p className="mt-5 max-w-md leading-relaxed text-ink-2">{p.description}</p>
-                <ul className="mt-8 flex flex-wrap gap-2">
-                  {p.engagements.map((e) => (
-                    <li key={e.title} className="rounded-full border border-line bg-white px-3 py-1 text-xs text-ink-2">
-                      {e.title}
-                    </li>
-                  ))}
-                </ul>
-                <span className="mt-auto inline-flex items-center gap-2 pt-8 text-sm font-medium text-ink transition-colors group-hover:text-signal">
-                  Explore <ArrowIcon className="size-4 transition-transform duration-300 group-hover:translate-x-1" />
-                </span>
+                <div className="flex flex-1 flex-col p-6">
+                  <h3 className="font-display text-[1.3125rem] leading-snug text-ink [&_em]:text-signal">
+                    <Link
+                      href={`/services/${p.slug}`}
+                      className="after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-signal"
+                    >
+                      {twoTone(p.name)}
+                    </Link>
+                  </h3>
+                  <p className="mt-2.5 text-sm leading-relaxed text-ink-2">{p.tagline}</p>
+                  <ul className="mt-5 flex flex-wrap gap-1.5">
+                    {p.engagements.slice(0, 2).map((e) => (
+                      <li key={e.title} className="rounded-full border border-line bg-paper/60 px-3 py-1 text-xs text-ink-2">
+                        {e.title}
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="mt-auto flex justify-center pt-6">
+                    <span className="inline-flex items-center gap-2 rounded-full border border-line bg-paper px-6 py-2.5 text-sm font-medium text-ink transition-colors duration-300 group-hover:border-signal group-hover:bg-signal group-hover:text-paper">
+                      Explore <ArrowIcon className="size-4 transition-transform duration-300 group-hover:translate-x-0.5" />
+                    </span>
+                  </div>
                 </div>
               </li>
             ))}
           </ol>
         </Container>
       </section>
-      <SectionTransition from="white" to="paper-2" />
-
-      {/* ── Control overlap showcase ──────────────────────────────────── */}
-      <section aria-labelledby="overlap-title" className="bg-dots relative">
-        <Container className="py-16 md:py-24">
-          <div className="grid gap-8 lg:grid-cols-12" data-reveal>
-            <div className="lg:col-span-6">
-              <Eyebrow index="03">Control overlap</Eyebrow>
-              <h2 id="overlap-title" className="mt-6 font-display text-headline font-light">
-                One control base. <em>Several frameworks answered.</em>
-              </h2>
-            </div>
-            <div className="lg:col-span-5 lg:col-start-8 lg:pt-16">
-              <p className="text-lede text-ink-2">
-                Select a framework to see which control themes it shares with the others — the overlap is where an integrated
-                program saves duplicated effort.
-              </p>
-            </div>
-          </div>
-          <div className="mt-14" data-reveal>
-            <ControlMatrix />
-          </div>
-          <p className="mt-6 max-w-3xl text-xs leading-relaxed text-ink-3">
-            Indicative, theme-level view for orientation only — not a clause-by-clause crosswalk, legal advice or a statement of
-            equivalence. Formal mappings are prepared per engagement against the current editions of each framework.
-          </p>
-        </Container>
-      </section>
-      <SectionTransition from="paper-2" to="paper" />
+      <SectionTransition from="white" to="paper" />
 
       {/* ── Featured expertise ────────────────────────────────────────── */}
       <section aria-labelledby="expertise-title" className="border-b border-rule">
@@ -407,24 +377,24 @@ export default function HomePage() {
             </p>
           </div>
 
-          <ul data-reveal-stagger className="mt-16 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <ul data-reveal-stagger className="mt-12 grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {EXPERTISE.map(({ domain, line }, i) => {
               const d = DOMAINS.find((x) => x.slug === domain)!;
-              const items = CATALOGUE.filter((e) => e.domain === domain && e.kind !== "service").slice(0, 4);
+              const items = CATALOGUE.filter((e) => e.domain === domain && e.kind !== "service").slice(0, 3);
               return (
-                <li key={domain} className="card-lift flex flex-col rounded-xl border border-line bg-white p-6">
+                <li key={domain} className="card-lift flex h-full flex-col rounded-xl border border-line bg-white p-5">
                   <div className="flex items-center gap-3">
                     <span className="font-mono text-xs text-signal">{String(i + 1).padStart(2, "0")}</span>
                     <span className="h-px flex-1 bg-rule" aria-hidden="true" />
                   </div>
-                  <h3 className="mt-5 font-display text-xl">{d.short}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-ink-2">{line}</p>
-                  <ul className="mt-5 flex flex-wrap gap-1.5">
+                  <h3 className="mt-3.5 font-display text-lg text-ink">{d.short}</h3>
+                  <p className="mt-1.5 text-xs leading-relaxed text-ink-2">{line}</p>
+                  <ul className="mt-3.5 flex flex-wrap gap-1.5">
                     {items.map((e) => (
-                      <li key={e.slug}>
+                      <li key={e.slug} className="max-w-full">
                         <Link
                           href={`/standards/${e.slug}`}
-                          className="inline-flex rounded-md bg-paper-2 px-2 py-1 font-mono text-[0.6875rem] text-ink transition-colors hover:bg-ink hover:text-paper"
+                          className="inline-block max-w-full truncate rounded-md bg-paper-2 px-2 py-0.5 font-mono text-[0.6875rem] text-ink transition-colors hover:bg-ink hover:text-paper"
                         >
                           {e.name}
                         </Link>
@@ -433,7 +403,7 @@ export default function HomePage() {
                   </ul>
                   <Link
                     href={`/standards?domain=${domain}`}
-                    className="group mt-auto inline-flex items-center gap-1.5 pt-6 text-xs font-medium text-ink-3 hover:text-signal"
+                    className="group mt-auto inline-flex items-center gap-1.5 pt-4 text-xs font-medium text-ink-3 hover:text-signal"
                   >
                     View all <span className="sr-only">{d.short} subjects</span>
                     <ArrowIcon className="size-3 transition-transform group-hover:translate-x-0.5" />
@@ -576,7 +546,9 @@ export default function HomePage() {
 
             <div className="lg:col-span-8">
               <dl data-reveal-stagger className="grid gap-3 sm:grid-cols-2">
-                {KINDS.filter((k) => k.kind !== "service").map((k) => (
+                {KINDS.filter((k) => k.kind !== "service")
+                  .slice(0, 6)
+                  .map((k) => (
                   <div key={k.kind} className="rounded-xl border border-line bg-white p-5">
                     <dt>
                       <KindBadge kind={k.kind} />

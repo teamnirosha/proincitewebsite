@@ -4,7 +4,8 @@ import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
-import { useRef } from "react";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef } from "react";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger, SplitText);
 // Mobile browsers resize the viewport as the address bar shows/hides; don't
@@ -33,6 +34,13 @@ ScrollTrigger.config({ ignoreMobileResize: true });
  */
 export function MotionController() {
   const marker = useRef<HTMLSpanElement>(null);
+  const pathname = usePathname();
+
+  useEffect(() => {
+    if (!window.location.hash) {
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    }
+  }, [pathname]);
 
   useGSAP(
     () => {

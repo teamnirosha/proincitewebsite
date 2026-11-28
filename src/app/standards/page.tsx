@@ -24,15 +24,15 @@ export default function StandardsPage() {
         lede="A classified catalogue of the standards, laws, frameworks, schemes and credentials organizations in India and the United States are asked about. Each entry says plainly what it is, who publishes it and how Proincite can help."
       />
 
-      <Container className="py-14 md:py-20">
+      <Container className="pt-6 pb-14 md:pt-8 md:pb-16">
         <div data-reveal>
         <Notice title="Catalogue status">
-          This is a starter catalogue of {CATALOGUE.length} subjects. Entries marked <em>starter</em> provide classification
+          This is a starter catalogue of {CATALOGUE.length} standards &amp; frameworks. Entries marked <em>starter</em> provide classification
           and orientation only; detailed, source-referenced guidance is forthcoming. {reviewed} entries have been checked
           against official sources, listed on each page with review dates.
         </Notice>
         </div>
-        <div className="mt-10">
+        <div className="mt-6">
           <CatalogueExplorer />
         </div>
       </Container>

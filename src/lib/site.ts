@@ -16,11 +16,9 @@ export const SITE = {
 } as const;
 
 /**
- * Indexing guard: only production deployments may be indexed. Set
- * ALLOW_INDEXING=true explicitly on the production Vercel environment once the
- * site is approved for launch.
+ * Indexing guard: strictly disabled right now across all environments.
  */
-export const ALLOW_INDEXING = process.env.ALLOW_INDEXING === "true";
+export const ALLOW_INDEXING = false;
 
 export const NAV = [
   { href: "/", label: "Home" },

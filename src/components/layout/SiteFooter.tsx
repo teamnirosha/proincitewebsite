@@ -12,8 +12,7 @@ const linkClass = "link-underline text-mist transition-colors hover:text-paper";
 export function SiteFooter() {
   return (
     <>
-      <SectionTransition from="night" to="white" />
-      <div className="bg-white text-ink">
+      <div className="border-t border-line bg-white text-ink">
         <Container className="flex flex-col gap-8 py-12 md:flex-row md:items-end md:justify-between md:py-14">
           <p className="max-w-2xl font-display text-[clamp(1.75rem,1.2rem+2vw,2.75rem)] leading-[1.08] font-light text-ink">
             Standards, assurance and capability — <span className="text-signal italic">precisely described.</span>

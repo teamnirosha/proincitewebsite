@@ -1,10 +1,9 @@
 import Link from "next/link";
-import { EditorialFigure } from "@/components/art/EditorialFigure";
 import { PillarGlyph } from "@/components/brand/PillarGlyph";
-import { CtaBand } from "@/components/home/CtaBand";
 import { PageHeader } from "@/components/layout/PageShell";
-import { ArrowIcon, Container, Eyebrow, Notice } from "@/components/ui/primitives";
+import { ArrowIcon, Container, Eyebrow } from "@/components/ui/primitives";
 import { PILLARS } from "@/content/pillars";
+import { PROOF_ROUTES } from "@/content/service-depth";
 import { pageMetadata } from "@/lib/seo";
 import { twoTone } from "@/lib/two-tone";
 
@@ -26,7 +25,13 @@ export default function ServicesPage() {
         lede="Most organizations need more than one of these at once. We scope each engagement around what you must demonstrate, to whom, and by when — then combine disciplines only where they add value."
       />
 
-      <Container className="py-20 md:py-28">
+      <Container className="pt-8 pb-16 md:pt-10 md:pb-20">
+        <div className="mb-10" data-reveal>
+          <Eyebrow index="01">The disciplines</Eyebrow>
+          <h2 className="mt-5 font-display text-headline font-light">
+            Scoped separately, <em>delivered as one program</em>
+          </h2>
+        </div>
         <ol data-reveal-stagger className="space-y-5">
           {PILLARS.map((p) => (
             <li
@@ -37,11 +42,11 @@ export default function ServicesPage() {
                 <PillarGlyph pillar={p.slug} className="size-14 shrink-0 text-ink" />
                 <div>
                   <span className="font-mono text-xs text-signal">{p.index}</span>
-                  <h2 className="mt-2 font-display text-title">
+                  <h3 className="mt-2 font-display text-title text-ink [&_em]:text-signal">
                     <Link href={`/services/${p.slug}`} className="after:absolute after:inset-0 after:rounded-2xl">
                       {twoTone(p.name)}
                     </Link>
-                  </h2>
+                  </h3>
                   <p className="mt-2 font-display text-lg text-ink-3 italic">{p.tagline}</p>
                   <p className="mt-5 leading-relaxed text-ink-2">{p.description}</p>
                 </div>
@@ -64,26 +69,38 @@ export default function ServicesPage() {
           ))}
         </ol>
 
-        <div className="mt-20 grid gap-10 border-t-2 border-ink pt-12 lg:grid-cols-12" data-reveal>
-          <div className="lg:col-span-5">
-            <Eyebrow index="01">Delivery model</Eyebrow>
-            <h2 className="mt-5 font-display text-headline font-light">Clear roles, <em>stated up front.</em></h2>
-            <EditorialFigure slot="editorialFacade" className="mt-10 max-w-sm" />
-          </div>
-          <div className="space-y-6 lg:col-span-7">
-            <p className="text-lede text-ink-2">
-              Each proposal sets out who performs which activity, which outcomes are issued by independent third parties —
-              certification bodies, appraisers, audit firms or regulators — and what Proincite is and is not accountable for.
+        <section aria-labelledby="proof-title" className="mt-24 md:mt-28">
+          <div className="grid gap-6 lg:grid-cols-12 lg:items-end" data-reveal>
+            <div className="lg:col-span-7">
+              <Eyebrow index="02">First principles</Eyebrow>
+              <h2 id="proof-title" className="mt-5 font-display text-headline font-light">
+                Four routes to proof, <em>four different issuers</em>
+              </h2>
+            </div>
+            <p className="max-w-xl leading-relaxed text-ink-2 lg:col-span-5">
+              &ldquo;Certification&rdquo; is often used loosely. Knowing which kind of proof a buyer or regulator expects —
+              and who is allowed to issue it — decides the whole program.
             </p>
-            <Notice title="Being confirmed">
-              Scheme-specific details for individual service pages — including any accreditation, licensed-partner status or
-              auditor-eligibility arrangements — are being verified and will be published only once they can be evidenced.
-            </Notice>
           </div>
-        </div>
+          <dl data-reveal-stagger className="mt-10 grid gap-x-8 border-t border-ink sm:grid-cols-2 lg:grid-cols-4">
+            {PROOF_ROUTES.map((r) => (
+              <div key={r.title} className="border-b border-rule py-6">
+                <dt>
+                  <span className="font-display text-xl text-ink">{r.title}</span>
+                  <span className="mt-1 block font-mono text-[0.6875rem] tracking-[0.08em] text-verdigris uppercase">
+                    Issued by: {r.issuer}
+                  </span>
+                </dt>
+                <dd className="mt-3 text-[0.9375rem] leading-relaxed text-ink-2">{r.detail}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="mt-5 text-sm text-ink-3">
+            Proincite prepares organizations for each route. It does not issue certificates, attestation reports, appraisal
+            ratings or regulatory approvals.
+          </p>
+        </section>
       </Container>
-
-      <CtaBand idKey="services" title={<>Not sure which discipline you need? <em>Start with what you have been asked to prove.</em></>} eyebrow="Discuss an engagement" />
     </>
   );
 }

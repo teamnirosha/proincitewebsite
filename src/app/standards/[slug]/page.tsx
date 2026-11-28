@@ -179,7 +179,7 @@ export default async function EntryPage({ params }: PageProps<"/standards/[slug]
         </div>
       </PageHeader>
 
-      <Container className="grid gap-14 py-14 md:py-20 lg:grid-cols-12">
+      <Container className="grid gap-14 pt-8 pb-14 md:pt-10 md:pb-16 lg:grid-cols-12">
         <div className="space-y-12 lg:col-span-7">
           <section aria-labelledby="overview" data-reveal>
             <h2 id="overview" className="eyebrow text-signal">
@@ -199,6 +199,31 @@ export default async function EntryPage({ params }: PageProps<"/standards/[slug]
               </div>
             )}
           </section>
+
+          {detail?.foundation && (
+            <section id="foundation" aria-labelledby="foundation-title" className="scroll-mt-28 border-t border-rule pt-8" data-reveal>
+              <h2 id="foundation-title" className="font-display text-title">
+                Theoretical <em>foundation</em>
+              </h2>
+              <p className="mt-5 font-display text-[1.1875rem] leading-[1.6] font-light text-ink">{detail.foundation}</p>
+            </section>
+          )}
+
+          {detail?.structure && (
+            <section id="structure" aria-labelledby="structure-title" className="scroll-mt-28 border-t border-rule pt-8" data-reveal>
+              <h2 id="structure-title" className="font-display text-title">
+                How it is <em>structured</em>
+              </h2>
+              <dl className="mt-6 divide-y divide-rule border-y border-rule">
+                {detail.structure.map((s) => (
+                  <div key={s.label} className="grid gap-2 py-4 sm:grid-cols-[11rem_1fr] sm:gap-6">
+                    <dt className="font-medium text-ink">{s.label}</dt>
+                    <dd className="leading-relaxed text-ink-2">{s.detail}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          )}
 
           <section aria-labelledby="scope" className="border-t border-rule pt-8" data-reveal>
             <h2 id="scope" className="font-display text-title">
@@ -224,6 +249,41 @@ export default async function EntryPage({ params }: PageProps<"/standards/[slug]
                   <li key={item} className="flex gap-3 leading-relaxed">
                     <span className="mt-2.5 size-1.5 shrink-0 rounded-full bg-verdigris" aria-hidden="true" />
                     <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {detail?.approach && (
+            <section id="approach" aria-labelledby="approach-title" className="scroll-mt-28 border-t border-rule pt-8" data-reveal>
+              <h2 id="approach-title" className="font-display text-title">
+                How an engagement <em>runs</em>
+              </h2>
+              <ol className="mt-6 grid gap-4 sm:grid-cols-2">
+                {detail.approach.map((s, i) => (
+                  <li key={s.title} className="rounded-xl border border-line bg-white p-5">
+                    <span className="font-mono text-xs text-signal">{String(i + 1).padStart(2, "0")}</span>
+                    <h3 className="mt-2 font-display text-lg">{s.title}</h3>
+                    <p className="mt-1.5 text-sm leading-relaxed text-ink-2">{s.detail}</p>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
+
+          {detail?.outcomes && (
+            <section id="outcomes" aria-labelledby="outcomes-title" className="scroll-mt-28 border-t border-rule pt-8" data-reveal>
+              <h2 id="outcomes-title" className="font-display text-title">
+                What it lets you <em>demonstrate</em>
+              </h2>
+              <ul className="mt-5 space-y-3 text-ink-2">
+                {detail.outcomes.map((o) => (
+                  <li key={o} className="flex gap-3 leading-relaxed">
+                    <svg viewBox="0 0 16 16" className="mt-1 size-4 shrink-0 text-verdigris" aria-hidden="true">
+                      <path d="M3 8.5l3.2 3L13 4.5" fill="none" stroke="currentColor" strokeWidth="1.8" />
+                    </svg>
+                    <span>{o}</span>
                   </li>
                 ))}
               </ul>
@@ -307,6 +367,27 @@ export default async function EntryPage({ params }: PageProps<"/standards/[slug]
         </div>
 
         <aside data-reveal-stagger className="space-y-8 lg:sticky lg:top-28 lg:col-span-4 lg:col-start-9 lg:self-start">
+          {detail?.foundation && (
+            <nav aria-labelledby="toc" className="hidden lg:block">
+              <h2 id="toc" className="eyebrow text-ink">
+                In this guide
+              </h2>
+              <ol className="mt-3 flex flex-wrap gap-2">
+                {[
+                  ["foundation", "Foundation"],
+                  ["structure", "Structure"],
+                  ["approach", "Engagement"],
+                  ["outcomes", "Outcomes"],
+                ].map(([id, l]) => (
+                  <li key={id}>
+                    <a href={`#${id}`} className="inline-flex min-h-9 items-center rounded-full border border-line bg-white px-3.5 text-sm text-ink-2 hover:border-signal hover:text-signal">
+                      {l}
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </nav>
+          )}
           <dl className="divide-y divide-rule border-y border-rule text-sm">
             {[
               ["Publisher / owner", entry.publisher ?? "To be confirmed"],
