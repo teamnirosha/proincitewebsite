@@ -6,12 +6,12 @@ import { EditorialFigure } from "@/components/art/EditorialFigure";
 import { PillarGlyph } from "@/components/brand/PillarGlyph";
 import { CtaBand } from "@/components/home/CtaBand";
 import { PageHeader } from "@/components/layout/PageShell";
-import { ArrowIcon, ButtonLink, Container, Eyebrow, KindBadge } from "@/components/ui/primitives";
+import { ArrowIcon, ButtonLink, Container, Eyebrow, JsonLd, KindBadge } from "@/components/ui/primitives";
 import { getEntry } from "@/content/catalogue";
 import { PILLAR_MEDIA } from "@/content/media";
 import { getPillar, PILLARS } from "@/content/pillars";
-import { SERVICE_DEPTH } from "@/content/service-depth";
-import { pageMetadata } from "@/lib/seo";
+import { SERVICE_DEPTH, SERVICE_PAGE_COPY } from "@/content/service-depth";
+import { pageMetadata, serviceJsonLd } from "@/lib/seo";
 import { twoTone } from "@/lib/two-tone";
 
 export const instant = false;
@@ -24,7 +24,8 @@ export async function generateMetadata({ params }: PageProps<"/services/[slug]">
   const { slug } = await params;
   const pillar = getPillar(slug);
   if (!pillar) return {};
-  return pageMetadata({ title: pillar.name, description: pillar.description, path: `/services/${pillar.slug}` });
+  const copy = SERVICE_PAGE_COPY[pillar.slug];
+  return pageMetadata({ title: copy.metaTitle, description: copy.metaDescription, path: `/services/${pillar.slug}` });
 }
 
 const SECTIONS = [
@@ -40,6 +41,7 @@ export default async function PillarPage({ params }: PageProps<"/services/[slug]
   if (!pillar) notFound();
 
   const depth = SERVICE_DEPTH[pillar.slug];
+  const copy = SERVICE_PAGE_COPY[pillar.slug];
   const linked = depth.linked.flatMap((l) => {
     const entry = getEntry(l.slug);
     return entry ? [{ entry, why: l.why }] : [];
@@ -49,6 +51,7 @@ export default async function PillarPage({ params }: PageProps<"/services/[slug]
 
   return (
     <>
+      <JsonLd data={serviceJsonLd(pillar, copy.metaDescription)} />
       <PageHeader
         crumbs={[
           { name: "Services", path: "/services" },
@@ -142,11 +145,10 @@ export default async function PillarPage({ params }: PageProps<"/services/[slug]
                 Five phases, <em>each with a reason to exist</em>
               </h2>
               <p className="mt-4 max-w-2xl leading-relaxed text-ink-2">
-                Phases overlap in practice, and their depth is scoped to your situation. The logic of each one does not
-                change.
+                {copy.lifecycleIntro}
               </p>
             </div>
-            <div className="relative mt-10">
+            <div className="relative mt-10 overflow-x-clip">
               <span
                 className="absolute top-2 bottom-2 left-[1.375rem] w-px bg-gradient-to-b from-signal/60 via-rule-strong to-transparent md:left-[1.5rem]"
                 aria-hidden="true"
@@ -156,7 +158,7 @@ export default async function PillarPage({ params }: PageProps<"/services/[slug]
                   <li
                     key={ph.id}
                     id={`phase-${ph.id}`}
-                    className="group relative grid scroll-mt-28 grid-cols-[2.75rem_1fr] gap-4 pb-4 last:pb-0 md:grid-cols-[3rem_1fr]"
+                    className="group relative grid scroll-mt-28 grid-cols-[2.75rem_minmax(0,1fr)] gap-4 pb-4 last:pb-0 md:grid-cols-[3rem_minmax(0,1fr)]"
                   >
                     <span className="relative z-10 flex size-11 items-center justify-center rounded-full border border-rule-strong bg-night font-display text-lg text-paper transition-colors duration-300 group-hover:border-signal-on-ink group-hover:bg-signal md:size-12 md:text-xl">
                       {i + 1}
@@ -242,8 +244,7 @@ export default async function PillarPage({ params }: PageProps<"/services/[slug]
                 Where this discipline <em>is most often applied</em>
               </h2>
               <p className="mt-4 max-w-2xl leading-relaxed text-ink-2">
-                Each guide explains the subject from first principles — what it is, how it is structured, how an engagement
-                runs and what it lets you demonstrate.
+                {copy.standardsIntro}
               </p>
             </div>
             <ul data-reveal-stagger className="mt-8 divide-y divide-rule border-y border-rule">
@@ -300,7 +301,7 @@ export default async function PillarPage({ params }: PageProps<"/services/[slug]
           ))}
         </ul>
       </Container>
-      <CtaBand />
+      <CtaBand idKey={pillar.slug} steps={copy.nextSteps} />
     </>
   );
 }

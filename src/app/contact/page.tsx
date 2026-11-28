@@ -4,9 +4,9 @@ import { Container, Notice } from "@/components/ui/primitives";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
-  title: "Contact",
+  title: "Contact Proincite: Start a Scoping Conversation",
   description:
-    "Start an enquiry with Proincite Consulting about advisory, training, audits and certification readiness in India and the United States.",
+    "Describe what you have been asked to demonstrate, whether a certification, attestation, appraisal or regulatory audit, to prepare a scoping conversation.",
   path: "/contact",
 });
 

@@ -2,26 +2,27 @@ import Link from "next/link";
 import { ContextIcon, type ContextIconName } from "@/components/brand/ContextIcon";
 import { PillarGlyph } from "@/components/brand/PillarGlyph";
 import { CtaBand } from "@/components/home/CtaBand";
+import { LatestInsights } from "@/components/home/LatestInsights";
 import { MediaSlot } from "@/components/art/MediaSlot";
 import { PILLAR_MEDIA } from "@/content/media";
 import { TrustBand } from "@/components/home/TrustBand";
 import { Faq } from "@/components/ui/Faq";
-import { ArrowIcon, ButtonLink, Container, Eyebrow, KindBadge } from "@/components/ui/primitives";
+import { ArrowIcon, ButtonLink, Container, Eyebrow, JsonLd, KindBadge } from "@/components/ui/primitives";
 import { SectionTransition } from "@/components/ui/SectionTransition";
 import { CATALOGUE, FEATURED_ENTRIES } from "@/content/catalogue";
 import { HOME_FAQ } from "@/content/faq";
-import { INSIGHTS } from "@/content/insights";
 import { PILLARS } from "@/content/pillars";
 import { DOMAINS, KINDS } from "@/content/taxonomy";
 import type { DomainSlug } from "@/content/types";
-import { pageMetadata } from "@/lib/seo";
+import { faqJsonLd, pageMetadata } from "@/lib/seo";
 import { SITE } from "@/lib/site";
 import { twoTone } from "@/lib/two-tone";
 
 export const metadata = pageMetadata({
-  title: "Proincite Consulting — Standards, assurance & certification readiness",
+  title: "Proincite Consulting | Standards & Certification Readiness",
   description:
-    "Advisory, training, audits and certification readiness across information security, privacy, AI governance, quality and process maturity — for organizations in India and the United States.",
+    "Advisory, training, audits and certification readiness for ISO/IEC 27001, SOC 2, the DPDP Act, ISO/IEC 42001 and CMMI, for organizations in India and the US.",
+  absoluteTitle: true,
   path: "/",
 });
 
@@ -127,7 +128,6 @@ const MARKETS = [
 ] as const;
 
 export default function HomePage() {
-  const insight = INSIGHTS[0];
   const hubHighlights = FEATURED_ENTRIES.slice(0, 6);
 
   return (
@@ -553,7 +553,10 @@ export default function HomePage() {
                     <dt>
                       <KindBadge kind={k.kind} />
                     </dt>
-                    <dd className="mt-3 text-sm leading-relaxed text-ink-2">{k.definition}</dd>
+                    <dd className="mt-3 text-sm leading-relaxed text-ink-2">
+                      <span className="eyebrow mr-2 text-ink-3">Who decides</span>
+                      {k.decidedBy}
+                    </dd>
                   </div>
                 ))}
               </dl>
@@ -561,7 +564,7 @@ export default function HomePage() {
           </div>
 
           <div className="mt-16 grid gap-6 lg:grid-cols-12">
-            <ul data-reveal-stagger className="grid gap-4 sm:grid-cols-2 lg:col-span-8">
+            <ul data-reveal-stagger className="grid gap-4 sm:grid-cols-2 lg:col-span-12 lg:grid-cols-3">
               {hubHighlights.map((e) => (
                 <li key={e.slug} className="card-lift group relative rounded-xl border border-line bg-white p-6">
                   <KindBadge kind={e.kind} />
@@ -574,40 +577,25 @@ export default function HomePage() {
                 </li>
               ))}
             </ul>
-            {insight && (
-              <article
-                data-reveal="scale"
-                className="surface-night grain on-ink group relative flex flex-col justify-between overflow-hidden rounded-2xl p-8 text-paper lg:col-span-4"
-              >
-                <div>
-                  <p className="eyebrow text-signal-on-ink">Insight · {insight.category}</p>
-                  <h3 className="mt-5 font-display text-title font-light">
-                    <Link href={`/insights/${insight.slug}`} className="after:absolute after:inset-0">
-                      {insight.title}
-                    </Link>
-                  </h3>
-                  <p className="mt-4 text-sm leading-relaxed text-mist">{insight.dek}</p>
-                </div>
-                <p className="mt-8 inline-flex items-center gap-2 text-sm text-paper">
-                  Read the field guide <ArrowIcon className="size-4 transition-transform group-hover:translate-x-1" />
-                </p>
-              </article>
-            )}
           </div>
         </Container>
       </section>
       <SectionTransition from="white" to="paper" />
 
+      {/* ── Latest insights (Supabase posts, static fallback) ─────────── */}
+      <LatestInsights />
+
       {/* ── FAQ ───────────────────────────────────────────────────────── */}
       <section aria-labelledby="faq-title">
         <Container className="grid gap-10 py-16 md:py-24 lg:grid-cols-12">
           <div className="lg:col-span-4" data-reveal>
-            <Eyebrow index="08">Questions</Eyebrow>
+            <Eyebrow index="09">Questions</Eyebrow>
             <h2 id="faq-title" className="mt-6 font-display text-headline font-light">
               Straight <em>answers.</em>
             </h2>
           </div>
           <div className="lg:col-span-8" data-reveal>
+            <JsonLd data={faqJsonLd(HOME_FAQ)} />
             <Faq items={HOME_FAQ} />
           </div>
         </Container>

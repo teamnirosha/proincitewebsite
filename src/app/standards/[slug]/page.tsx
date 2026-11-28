@@ -6,127 +6,15 @@ import { SectionTransition } from "@/components/ui/SectionTransition";
 import { ArrowIcon, ButtonLink, Container, KindBadge, StatusBadge } from "@/components/ui/primitives";
 import { CATALOGUE, getEntry, getRelated } from "@/content/catalogue";
 import { ENTRY_DETAILS } from "@/content/entry-details";
+import { entryMetaDescription, entryMetaTitle } from "@/content/entry-meta";
 import { INSIGHTS } from "@/content/insights";
 import { PILLAR_BY_SLUG } from "@/content/pillars";
+import { PUBLISHER_FALLBACK, supportLine } from "@/content/support-roles";
 import { DOMAIN_BY_SLUG, KIND_BY_ID } from "@/content/taxonomy";
-import type { DomainSlug } from "@/content/types";
 import { pageMetadata } from "@/lib/seo";
 import { twoTone } from "@/lib/two-tone";
 
 export const instant = false;
-
-const DOMAIN_PRACTICE: Record<DomainSlug, { intro: string; focus: string[] }> = {
-  "information-security": {
-    intro:
-      "In practice, implementing this subject means translating security obligations into repeatable technical controls, clear ownership, and audit-ready evidence across people, processes, and infrastructure.",
-    focus: [
-      "Scope definition across systems, cloud environments, and third-party boundaries.",
-      "Risk assessment, control selection, and documented treatment plans.",
-      "Operational safeguards covering access, change management, and incident response.",
-      "Internal audits, management review, and continuous evidence collection.",
-    ],
-  },
-  privacy: {
-    intro:
-      "Organizations adopt this privacy framework or statute to govern personal data across its lifecycle — from collection and lawful basis through retention, cross-border transfer, and individual rights.",
-    focus: [
-      "Data mapping, processing inventories, and lawful-basis documentation.",
-      "Notice, consent mechanisms, and workflows for individual rights requests.",
-      "Processor contracts, vendor due diligence, and cross-border safeguards.",
-      "Breach detection, notification readiness, and ongoing governance records.",
-    ],
-  },
-  "ai-governance": {
-    intro:
-      "AI governance programs establish proportionate oversight for model development, third-party AI adoption, and high-impact automated decisions without stalling engineering delivery.",
-    focus: [
-      "AI system inventory, intended-use classification, and stakeholder impact analysis.",
-      "Data quality, bias evaluation, and lifecycle risk controls.",
-      "Transparency documentation, human-oversight checkpoints, and incident escalation.",
-      "Post-deployment monitoring aligned with existing security and risk management.",
-    ],
-  },
-  "process-maturity": {
-    intro:
-      "Process maturity models align engineering, delivery, and testing practices so teams produce predictable outcomes and maintain verifiable capability baselines.",
-    focus: [
-      "Baseline assessment of current delivery, estimation, and quality practices.",
-      "Standardized workflows tailored to how product and service teams actually operate.",
-      "Quantitative metrics, defect prevention, and structured peer reviews.",
-      "Readiness appraisals and capability sustainment across business units.",
-    ],
-  },
-  "quality-service": {
-    intro:
-      "Quality, IT service, and asset management standards establish consistent service delivery, customer-satisfaction loops, and controlled operational change.",
-    focus: [
-      "Process ownership, service-level objectives, and customer requirement tracking.",
-      "Incident, problem, change, and configuration management workflows.",
-      "Documented procedures, competency tracking, and supplier quality controls.",
-      "Internal audit cycles and corrective-action follow-through.",
-    ],
-  },
-  "risk-continuity": {
-    intro:
-      "Enterprise risk and business continuity programs prepare organizations to anticipate disruption, protect critical operations, and recover within defined tolerances.",
-    focus: [
-      "Business impact analysis (BIA) and recovery time/point objectives.",
-      "Enterprise risk registers with clear risk owners and tolerance thresholds.",
-      "Tested continuity, disaster recovery, and crisis-communication playbooks.",
-      "Periodic exercises, post-incident reviews, and leadership oversight.",
-    ],
-  },
-  "sustainability-safety": {
-    intro:
-      "Environmental, energy, and occupational health and safety systems embed measurable operational controls, regulatory compliance, and workplace risk reduction.",
-    focus: [
-      "Aspect, impact, and workplace hazard identification across facilities.",
-      "Legal compliance registers and operational control procedures.",
-      "Incident reporting, emergency preparedness, and contractor oversight.",
-      "Measurable environmental or safety objectives reviewed by leadership.",
-    ],
-  },
-  "sector-supply-chain": {
-    intro:
-      "Sector-specific frameworks address heightened regulatory, safety, or supply-chain assurance requirements in regulated industries such as healthcare, automotive, food, OT, and finance.",
-    focus: [
-      "Sector-specific regulatory and customer-mandate scoping.",
-      "Traceability, supplier qualification, and supply-chain risk controls.",
-      "Specialized technical or safety documentation required for market access.",
-      "Targeted readiness reviews aligned with sector assessor expectations.",
-    ],
-  },
-  "india-regulatory": {
-    intro:
-      "Indian regulatory frameworks set binding governance, cybersecurity, audit, and reporting obligations for regulated entities and ecosystem participants.",
-    focus: [
-      "Mapping regulatory circulars and statutory mandates to internal controls.",
-      "Technical security baselines, log retention, and vulnerability management.",
-      "Incident reporting timelines and board-level compliance governance.",
-      "Evidence preparation for periodic statutory or empanelled assessments.",
-    ],
-  },
-  "international-regulatory": {
-    intro:
-      "Cross-border regulatory directives require organizations serving international markets to maintain demonstrable security, resilience, and reporting governance.",
-    focus: [
-      "Jurisdictional applicability and cross-border operational scoping.",
-      "Governance accountability, supply-chain security, and risk controls.",
-      "Mandatory incident reporting readiness and executive oversight.",
-      "Harmonizing international obligations with existing ISO or SOC control bases.",
-    ],
-  },
-  "professional-capability": {
-    intro:
-      "Individual credentials and capability programs build verifiable practitioner skill across auditing, security architecture, privacy, and governance.",
-    focus: [
-      "Structured role-based training aligned to real audit and delivery scenarios.",
-      "Practical interpretation of clauses, controls, and evidence standards.",
-      "Hands-on case studies for internal auditors and implementation leads.",
-      "Sustained in-house capability so teams rely less on external consultants.",
-    ],
-  },
-};
 
 export function generateStaticParams() {
   return CATALOGUE.map((e) => ({ slug: e.slug }));
@@ -137,8 +25,8 @@ export async function generateMetadata({ params }: PageProps<"/standards/[slug]"
   const entry = getEntry(slug);
   if (!entry) return {};
   return pageMetadata({
-    title: `${entry.name} — ${entry.subject}`,
-    description: `${entry.summary} Classified as: ${KIND_BY_ID[entry.kind].label.toLowerCase()}.`,
+    title: entryMetaTitle(entry),
+    description: entryMetaDescription(entry),
     path: `/standards/${entry.slug}`,
   });
 }
@@ -154,9 +42,9 @@ export default async function EntryPage({ params }: PageProps<"/standards/[slug]
 
   const kind = KIND_BY_ID[entry.kind];
   const domain = DOMAIN_BY_SLUG[entry.domain];
-  const practice = DOMAIN_PRACTICE[entry.domain];
   const detail = ENTRY_DETAILS[entry.slug];
-  const focusItems = detail?.keyFocus ?? practice.focus;
+  const focusItems = detail?.keyFocus ?? [];
+  const publisher = entry.publisher ?? PUBLISHER_FALLBACK[entry.kind] ?? "To be confirmed";
   const related = getRelated(entry);
   const sameDomain = CATALOGUE.filter((e) => e.domain === entry.domain && e.slug !== entry.slug && !entry.related?.includes(e.slug)).slice(0, 6);
   const insights = INSIGHTS.filter((i) => i.relatedEntries.includes(entry.slug));
@@ -186,7 +74,7 @@ export default async function EntryPage({ params }: PageProps<"/standards/[slug]
               Overview
             </h2>
             <p className="mt-4 font-display text-[1.5rem] leading-snug font-light text-ink md:text-[1.75rem]">{entry.summary}</p>
-            <p className="mt-4 leading-relaxed text-ink-2">{detail?.context ?? practice.intro}</p>
+            <p className="mt-4 leading-relaxed text-ink-2">{detail?.context}</p>
             {detail?.whoItsFor && (
               <p className="mt-4 text-sm leading-relaxed text-ink-2">
                 <strong className="font-medium text-ink">Who it applies to:</strong> {detail.whoItsFor}
@@ -323,7 +211,7 @@ export default async function EntryPage({ params }: PageProps<"/standards/[slug]
                           <span className="mr-3 font-mono text-xs text-signal">{pillar.index}</span>
                           {pillar.name}
                         </p>
-                        <p className="mt-1.5 text-sm leading-relaxed text-ink-3">{pillar.description}</p>
+                        <p className="mt-1.5 text-sm leading-relaxed text-ink-3">{supportLine(pillar.slug, entry)}</p>
                       </div>
                       <ArrowIcon className="mt-1 size-4 shrink-0 text-ink-3 transition-transform group-hover:translate-x-1 group-hover:text-signal" />
                     </Link>
@@ -390,7 +278,7 @@ export default async function EntryPage({ params }: PageProps<"/standards/[slug]
           )}
           <dl className="divide-y divide-rule border-y border-rule text-sm">
             {[
-              ["Publisher / owner", entry.publisher ?? "To be confirmed"],
+              ["Publisher / owner", publisher],
               ["Jurisdiction", entry.jurisdiction],
               ["Domain", domain.short],
               ["Type", kind.label],

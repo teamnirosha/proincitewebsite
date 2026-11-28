@@ -5,7 +5,10 @@ import { PageHeader } from "@/components/layout/PageShell";
 import { ButtonLink, Container, JsonLd, KindBadge } from "@/components/ui/primitives";
 import { ENTRY_BY_SLUG } from "@/content/catalogue";
 import { getInsight, INSIGHTS } from "@/content/insights";
-import { pageMetadata } from "@/lib/seo";
+import { BlogBody } from "@/components/insights/BlogBody";
+import { getPublishedBlogBySlug, getPublishedBlogs, parseBlogMarkdown } from "@/lib/blogs";
+import { formatInsightDate } from "@/lib/insight-cards";
+import { OG_IMAGE, pageMetadata } from "@/lib/seo";
 import { twoTone } from "@/lib/two-tone";
 import { SITE, absoluteUrl } from "@/lib/site";
 
@@ -23,8 +26,22 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/insights/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const insight = getInsight(slug);
-  if (!insight) return {};
-  return pageMetadata({ title: insight.title, description: insight.dek, path: `/insights/${insight.slug}`, type: "article" });
+  if (insight) {
+    return pageMetadata({
+      title: insight.shortTitle,
+      description: insight.metaDescription,
+      path: `/insights/${insight.slug}`,
+      type: "article",
+    });
+  }
+  const blog = await getPublishedBlogBySlug(slug);
+  if (!blog) return {};
+  return pageMetadata({
+    title: blog.title,
+    description: blog.dek,
+    path: `/insights/${blog.slug}`,
+    type: "article",
+  });
 }
 
 const anchor = (h: string) => h.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
@@ -36,15 +53,21 @@ function formatDate(iso: string) {
 export default async function InsightPage({ params }: PageProps<"/insights/[slug]">) {
   const { slug } = await params;
   const insight = getInsight(slug);
-  if (!insight) notFound();
+
+  if (!insight) return <BlogArticle slug={slug} />;
 
   const related = insight.relatedEntries.map((s) => ENTRY_BY_SLUG[s]).filter(Boolean);
   const articleLd = {
     "@context": "https://schema.org",
     "@type": "Article",
     headline: insight.title,
-    description: insight.dek,
+    description: insight.metaDescription,
     dateModified: insight.reviewed,
+    inLanguage: "en",
+    image: absoluteUrl(OG_IMAGE.url),
+    articleSection: insight.category,
+    about: related.map((e) => ({ "@type": "Thing", name: e.name, url: absoluteUrl(`/standards/${e.slug}`) })),
+    isPartOf: { "@id": `${SITE.url}/#website` },
     mainEntityOfPage: absoluteUrl(`/insights/${insight.slug}`),
     publisher: { "@id": `${SITE.url}/#organization` },
     author: { "@id": `${SITE.url}/#organization` },
@@ -56,7 +79,7 @@ export default async function InsightPage({ params }: PageProps<"/insights/[slug
       <PageHeader
         crumbs={[
           { name: "Insights", path: "/insights" },
-          { name: insight.category, path: `/insights/${insight.slug}` },
+          { name: insight.shortTitle, path: `/insights/${insight.slug}` },
         ]}
         eyebrow={`${insight.category} · ${insight.readingMinutes} min read`}
         title={twoTone(insight.title)}
@@ -130,6 +153,125 @@ export default async function InsightPage({ params }: PageProps<"/insights/[slug
             <ButtonLink href="/contact" className="mt-8">
               Talk to us about your program
             </ButtonLink>
+          </div>
+        </aside>
+      </Container>
+    </>
+  );
+}
+
+/**
+ * A post managed in /admin. Only rows with status = 'published' are returned
+ * (query filter + RLS), so drafts and unknown slugs both 404.
+ */
+async function BlogArticle({ slug }: { slug: string }) {
+  const blog = await getPublishedBlogBySlug(slug);
+  if (!blog) notFound();
+  const sections = parseBlogMarkdown(blog.body_md);
+  const published = (blog.published_at ?? blog.created_at).slice(0, 10);
+  const modified = blog.updated_at.slice(0, 10);
+  const more = (await getPublishedBlogs(4)).filter((b) => b.slug !== blog.slug).slice(0, 3);
+  const url = absoluteUrl(`/insights/${blog.slug}`);
+  const articleLd = {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: blog.title,
+    description: blog.dek,
+    datePublished: published,
+    dateModified: modified,
+    inLanguage: "en",
+    image: absoluteUrl(OG_IMAGE.url),
+    articleSection: blog.category,
+    isPartOf: { "@id": `${SITE.url}/#website` },
+    mainEntityOfPage: url,
+    publisher: { "@id": `${SITE.url}/#organization` },
+    author: { "@id": `${SITE.url}/#organization` },
+  };
+  const toc = (
+    <ol className="mt-3 space-y-1 border-l border-rule">
+      {sections.map((s) => (
+        <li key={s.id}>
+          <a
+            href={`#${s.id}`}
+            className="-ml-px block border-l-2 border-transparent py-1.5 pl-4 text-sm text-ink-2 transition-colors hover:border-signal hover:text-ink"
+          >
+            {s.heading}
+          </a>
+        </li>
+      ))}
+    </ol>
+  );
+
+  return (
+    <>
+      <JsonLd data={articleLd} />
+      <PageHeader
+        crumbs={[
+          { name: "Insights", path: "/insights" },
+          { name: blog.title, path: `/insights/${blog.slug}` },
+        ]}
+        eyebrow={`${blog.category} · ${blog.reading_minutes} min read`}
+        title={twoTone(blog.title)}
+        lede={blog.dek}
+        image="headerInsights"
+      >
+        <p className="mt-8 font-mono text-xs text-mist-2">
+          Published <time dateTime={published}>{formatDate(published)}</time>
+          {modified > published && (
+            <>
+              {" "}· Updated <time dateTime={modified}>{formatDate(modified)}</time>
+            </>
+          )}
+        </p>
+      </PageHeader>
+
+      <Container className="grid gap-14 py-14 md:py-20 lg:grid-cols-12">
+        <div className="lg:col-span-7">
+          {sections.length > 2 && (
+            <details className="mb-10 rounded-xl border border-line bg-white px-5 py-4 lg:hidden">
+              <summary className="cursor-pointer text-sm font-medium text-ink">In this article</summary>
+              {toc}
+            </details>
+          )}
+          <article className="prose-editorial max-w-[68ch]">
+            <BlogBody sections={sections} />
+            <p className="mt-14 border-t border-rule pt-6 text-sm text-ink-3">
+              General orientation, not legal or certification advice. Standards, laws and scheme rules are set by their
+              owners and change over time; confirm current requirements with the official publisher.
+            </p>
+          </article>
+        </div>
+
+        <aside className="space-y-8 lg:col-span-4 lg:col-start-9">
+          <div className="lg:sticky lg:top-28">
+            {sections.length > 0 && (
+              <nav aria-labelledby="toc" className="mb-10 hidden lg:block">
+                <h2 id="toc" className="eyebrow text-ink">
+                  In this article
+                </h2>
+                {toc}
+              </nav>
+            )}
+            {more.length > 0 && (
+              <nav aria-labelledby="more-reading" className="mb-10">
+                <h2 id="more-reading" className="eyebrow text-ink">
+                  More insights
+                </h2>
+                <ul className="mt-3 divide-y divide-rule border-y border-rule">
+                  {more.map((m) => (
+                    <li key={m.id}>
+                      <Link href={`/insights/${m.slug}`} className="group block py-4">
+                        <span className="font-display text-lg leading-snug group-hover:text-signal">{m.title}</span>
+                        <span className="mt-1 block font-mono text-[0.6875rem] uppercase tracking-[0.08em] text-ink-3">
+                          {m.category} · {formatInsightDate((m.published_at ?? m.created_at).slice(0, 10))}
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            )}
+            <ButtonLink href="/contact">Talk to us about your program</ButtonLink>
           </div>
         </aside>
       </Container>

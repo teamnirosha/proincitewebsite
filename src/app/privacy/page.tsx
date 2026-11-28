@@ -3,8 +3,9 @@ import { Container, Notice } from "@/components/ui/primitives";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
-  title: "Privacy notice",
-  description: "How Proincite Consulting handles personal information. A full privacy notice is being prepared.",
+  title: "Privacy Notice and Personal Data Handling",
+  description:
+    "What this website collects today (no enquiry data, no analytics or ad cookies) and what the full Proincite Consulting privacy notice will cover once published.",
   path: "/privacy",
 });
 

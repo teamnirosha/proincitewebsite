@@ -619,3 +619,73 @@ export const PROOF_ROUTES: { title: string; issuer: string; detail: string }[] =
     detail: "Laws carry no certificate. Compliance is shown through records, assessments and, where required, filings or audits by eligible auditors.",
   },
 ];
+
+/** Page-specific copy for /services/[slug]: search metadata and section intros. */
+export const SERVICE_PAGE_COPY: Record<
+  PillarSlug,
+  {
+    metaTitle: string;
+    metaDescription: string;
+    lifecycleIntro: string;
+    standardsIntro: string;
+    /** Closing call-to-action steps specific to this service. */
+    nextSteps: readonly (readonly [string, string])[];
+  }
+> = {
+  advisory: {
+    metaTitle: "Standards Advisory & Implementation Services",
+    metaDescription:
+      "Standards advisory from deciding which obligations apply to a working management system: gap analysis, control architecture, evidence design and ownership.",
+    lifecycleIntro:
+      "Advisory starts with the obligation, not the standard. The phases move from deciding what you must demonstrate to a system your own staff can operate. They overlap, but none is skipped.",
+    standardsIntro:
+      "The subjects advisory work most often implements. The note beside each explains why it lands here; the linked guide covers its structure and obligations.",
+    nextSteps: [
+      ["Name the obligation", "The customer, regulator or board request behind the work, and its deadline."],
+      ["Applicability review", "We confirm which standards or laws actually apply and where scope should stop."],
+      ["Scoped first phase", "Usually a gap analysis, proposed in writing with deliverables and owners."],
+    ],
+  },
+  training: {
+    metaTitle: "Compliance Training & Capability Building",
+    metaDescription:
+      "Role-based training for executives, implementers and internal auditors, built on your own scope and evidence, so capability stays after the course ends.",
+    lifecycleIntro:
+      "Training is designed backwards from what people must be able to do on the job. Each phase tests that aim, from needs analysis to reinforcement once the course is over.",
+    standardsIntro:
+      "The subjects training most often covers. Where an external exam or credential is involved, the linked guide identifies who issues it and what it does and does not prove.",
+    nextSteps: [
+      ["Describe the roles", "Who needs to be able to do what, and which standard or law is involved."],
+      ["Needs analysis", "We compare current capability with the on-the-job outcomes you need."],
+      ["Program proposal", "Modules, formats and assessments in writing, with any external exam issuer named."],
+    ],
+  },
+  "audits-assessments": {
+    metaTitle: "Internal Audits & Security Assessments",
+    metaDescription:
+      "Independent internal, supplier and regulatory-readiness audits plus VAPT, planned on ISO 19011 principles, with graded findings and verified corrective action.",
+    lifecycleIntro:
+      "An audit is only as good as its objective and criteria. The phases follow ISO 19011's logic, from agreeing what the audit must decide to verifying that corrective action worked.",
+    standardsIntro:
+      "The criteria audits and assessments are most often run against. Each guide explains what conformity looks like and who is able to confirm it formally.",
+    nextSteps: [
+      ["State the decision", "What the audit must inform: certification, a supplier choice or regulator readiness."],
+      ["Criteria and scope", "We agree the criteria, sampling boundaries and auditor independence."],
+      ["Written audit plan", "Objectives, schedule, evidence requests and reporting format, fixed before fieldwork."],
+    ],
+  },
+  "certification-readiness": {
+    metaTitle: "Certification & Appraisal Readiness Support",
+    metaDescription:
+      "Preparation for ISO certification audits, SOC 2 attestation and CMMI appraisals: scheme choice, baseline, mock audit, audit-day support and surveillance.",
+    lifecycleIntro:
+      "Readiness work ends where the independent assessor's begins. The phases prepare you for each step of the scheme's own process, through to surveillance and renewal.",
+    standardsIntro:
+      "The schemes readiness work most often prepares for. Each guide states who grants the result: a certification body, a licensed CPA firm or an authorized lead appraiser.",
+    nextSteps: [
+      ["Name the scheme", "The certificate, report or rating you need, and who will grant it."],
+      ["Readiness baseline", "We compare your current evidence with what the assessor will test."],
+      ["Readiness plan", "Remediation, mock audit and timing set against the assessor's schedule."],
+    ],
+  },
+};

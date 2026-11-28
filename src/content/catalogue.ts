@@ -130,12 +130,13 @@ export const CATALOGUE: CatalogueEntry[] = [
     subject: "HITRUST CSF assessments",
     kind: "appraisal",
     domain: "information-security",
-    publisher: "HITRUST Alliance",
+    publisher: "HITRUST",
     jurisdiction: "United States",
     summary:
       "A control framework and assurance program frequently requested in US healthcare and adjacent supply chains.",
     pillars: ["advisory", "certification-readiness"],
     related: ["hipaa", "soc-reports"],
+    note: "HITRUST itself issues certification decisions, after an authorized External Assessor tests the controls and HITRUST completes quality review.",
     status: "starter",
   },
   {
@@ -329,6 +330,7 @@ export const CATALOGUE: CatalogueEntry[] = [
     subject: "Gulf personal data protection laws",
     kind: "regulation",
     domain: "privacy",
+    publisher: "Separate national authorities in each country",
     jurisdiction: "Middle East",
     summary:
       "National data-protection laws in the Gulf that affect organizations serving or operating in the region.",
@@ -342,7 +344,7 @@ export const CATALOGUE: CatalogueEntry[] = [
     name: "SAMA cybersecurity requirements",
     subject: "Saudi Central Bank cybersecurity expectations",
     kind: "regulation",
-    domain: "privacy",
+    domain: "international-regulatory",
     publisher: "Saudi Central Bank (SAMA)",
     jurisdiction: "Middle East",
     summary:
@@ -356,7 +358,7 @@ export const CATALOGUE: CatalogueEntry[] = [
     name: "UAE Information Assurance (formerly NESA)",
     subject: "UAE national information assurance requirements",
     kind: "regulation",
-    domain: "privacy",
+    domain: "international-regulatory",
     jurisdiction: "Middle East",
     summary:
       "National information assurance requirements applying to designated entities in the UAE.",

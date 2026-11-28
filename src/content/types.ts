@@ -97,6 +97,8 @@ export interface KindInfo {
   definition: string;
   /** What a buyer should expect to receive / be able to claim. */
   outcome: string;
+  /** Who decides the result, phrased as a buyer's question. Shown on the homepage. */
+  decidedBy: string;
 }
 
 export interface Pillar {

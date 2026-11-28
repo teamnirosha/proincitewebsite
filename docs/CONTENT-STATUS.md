@@ -26,6 +26,17 @@
   - Edition-sensitive points tell the reader to confirm the current edition: ISO/IEC 27701, ISO 9001, PCI DSS, the HIPAA Security Rule and the DPDP Rules commencement.
 - **Review needed:** a practitioner should review the wording before launch. Entries keep their `starter` status until checked against dated official sources (`docs/SOURCES.md`).
 
+## Content & SEO audit (2026-11-28)
+- Every catalogue entry now has subject-specific context, applicability and scope (`src/content/entry-briefs.ts` for the 53 entries without full detail). Edition- or circular-sensitive points tell readers to confirm the current version. Entries stay `starter` until source-reviewed.
+- Search titles (30–60 chars incl. " | Proincite") and descriptions (140–160 chars) are unique on every route; dynamic-route rules are enforced by `tests/seo-content.test.ts`.
+- Intentional repetition: the accreditation disclaimer and the kind definition/outcome under "Classification" on each standards page, plus navigation cards (related entries, other services).
+- `ServiceMindmap` and `src/content/mindmaps.ts` are no longer rendered by any page (removed from the service pages after 2026-11-28 16:07); kept, not deleted.
+
+## Insights blog & admin (added 2026-11-28)
+- Posts live in the Supabase `blogs` table and are managed at `/admin`. Only `published` rows reach /insights, the homepage strip and the sitemap (query filter + RLS); drafts stay in /admin.
+- `supabase/migrations/0004_seed_blogs.sql` seeds seven original articles (ISO/IEC 27001 certification and surveillance, SOC 2, DPDP vs GDPR, ISO/IEC 42001, CMMI appraisals, ISO 22301). Topic list only was benchmarked against cunixinfotech.com/blogs; no text was copied. They need practitioner review like the rest of the content; date-sensitive points (DPDP Rules commencement, CMMI rating validity) tell readers to confirm.
+- `supabase/migrations/0005_admin_policies.sql` limits admin RLS to `public.is_admin()` and enables enquiry deletion.
+
 ## Needs business confirmation before publishing
 - Engagement response times / SLAs (the CTA band deliberately states next steps without time commitments).
 - Direct vs partner delivery model per service; any scheme authorizations (e.g. CMMI partner status, auditor empanelment for Indian regulators, certification-body relationships).

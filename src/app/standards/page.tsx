@@ -6,9 +6,9 @@ import { KINDS } from "@/content/taxonomy";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
-  title: "Standards & Certifications — Knowledge hub",
+  title: "Standards & Certifications Knowledge Hub",
   description:
-    "A classified guide to standards, guidance, regulations, frameworks, attestations, appraisal schemes and credentials across security, privacy, AI governance, quality and process maturity.",
+    "Standards, laws, frameworks, attestations and credentials, each labelled by what it really is: certifiable, guidance, regulation, appraisal or credential.",
   path: "/standards",
 });
 
@@ -37,7 +37,7 @@ export default function StandardsPage() {
         </div>
       </Container>
 
-      <section aria-labelledby="legend" className="relative overflow-hidden border-t border-line bg-white-2">
+      <section aria-labelledby="legend" className="relative overflow-hidden border-t border-line">
         <div className="bg-register pointer-events-none absolute inset-0 [mask-image:linear-gradient(to_bottom,black,transparent_70%)]" aria-hidden="true" />
         <Container className="relative py-20 md:py-28">
           <div data-reveal>

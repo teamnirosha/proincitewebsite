@@ -1,4 +1,5 @@
 import { SOURCES } from "./sources";
+import type { InsightCard } from "@/lib/insight-cards";
 import type { SourceRef } from "./types";
 
 export interface InsightSection {
@@ -9,6 +10,10 @@ export interface InsightSection {
 export interface Insight {
   slug: string;
   title: string;
+  /** Short label for breadcrumbs and the browser title (≤ 48 characters). */
+  shortTitle: string;
+  /** Search description, 140–160 characters. */
+  metaDescription: string;
   dek: string;
   category: string;
   /** ISO date. Shown as "Last reviewed". */
@@ -23,6 +28,9 @@ export const INSIGHTS: Insight[] = [
   {
     slug: "certification-attestation-appraisal",
     title: "Certification, attestation, appraisal: know what you are being asked for",
+    shortTitle: "Certification vs Attestation vs Appraisal",
+    metaDescription:
+      "Certification, attestation and appraisal mean different issuers, processes and claims. How to tell which one a customer questionnaire is really asking for.",
     dek: "Procurement questionnaires use “certified” for almost everything. The words matter, because each one implies a different issuer, a different process and a different claim you are allowed to make.",
     category: "Field guide",
     reviewed: "2026-11-27",
@@ -87,10 +95,19 @@ export const INSIGHTS: Insight[] = [
 ];
 
 /** Topics in the editorial pipeline. Listed transparently; not yet published. */
-export const FORTHCOMING_TOPICS: { title: string; area: string }[] = [
+export const FORTHCOMING_TOPICS: {
+  title: string;
+  area: string;
+  /** Slug of a published Supabase post that covers this topic; hides it from the pipeline once live. */
+  coveredBy?: string;
+}[] = [
   { title: "Operationalizing India's DPDP Act alongside an existing ISMS", area: "Privacy" },
   { title: "ISO/IEC 42001 and the NIST AI RMF: using both without duplicating work", area: "AI governance" },
-  { title: "Preparing for a first SOC 2 examination as an Indian service provider", area: "Information security" },
+  {
+    title: "Preparing for a first SOC 2 examination as an Indian service provider",
+    area: "Information security",
+    coveredBy: "soc-2-report-not-a-certificate",
+  },
   { title: "Choosing an accredited certification body: questions worth asking", area: "Certification readiness" },
   { title: "Integrated management systems: one set of procedures, several standards", area: "Quality & service" },
   { title: "What CMMI AIM adds for organizations already using CMMI", area: "Process maturity" },
@@ -98,4 +115,18 @@ export const FORTHCOMING_TOPICS: { title: string; area: string }[] = [
 
 export function getInsight(slug: string): Insight | undefined {
   return INSIGHTS.find((i) => i.slug === slug);
+}
+
+/** Static field guides in the shared card shape used by /insights and the homepage. */
+export function insightCards(): InsightCard[] {
+  return INSIGHTS.map((i) => ({
+    slug: i.slug,
+    title: i.title,
+    dek: i.dek,
+    category: i.category,
+    readingMinutes: i.readingMinutes,
+    date: i.reviewed,
+    dateLabel: "Reviewed",
+    source: "guide",
+  }));
 }

@@ -1,14 +1,14 @@
 import { EditorialFigure } from "@/components/art/EditorialFigure";
 import { PageHeader } from "@/components/layout/PageShell";
 import { Faq } from "@/components/ui/Faq";
-import { ButtonLink, Container, Eyebrow, Notice } from "@/components/ui/primitives";
+import { ButtonLink, Container, Eyebrow, JsonLd, Notice } from "@/components/ui/primitives";
 import { ABOUT_FAQ } from "@/content/faq";
-import { pageMetadata } from "@/lib/seo";
+import { faqJsonLd, pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
-  title: "About",
+  title: "About Proincite: Our Principles and Boundaries",
   description:
-    "Proincite Consulting is a standards and assurance consultancy for organizations in India and the United States. How we work, what we stand for and what we will never claim.",
+    "Proincite Consulting is a standards and assurance consultancy for India and the US. Our principles, how engagements run, and the claims we will never make.",
   path: "/about",
 });
 
@@ -104,6 +104,7 @@ export default function AboutPage() {
             </h2>
           </div>
           <div className="lg:col-span-8">
+            <JsonLd data={faqJsonLd(ABOUT_FAQ)} />
             <Faq items={ABOUT_FAQ} />
             <ButtonLink href="/contact" className="mt-8">
               Start a conversation

@@ -3,11 +3,13 @@
  * Strictly factual, non-promotional, and aligned to each entry's actual
  * classification (certifiable standard, guidance, attestation, or law).
  */
+import { ENTRY_BRIEFS } from "./entry-briefs";
+
 export interface EntryDetail {
   context: string;
   whoItsFor: string;
   keyFocus: string[];
-  deliverables: string[];
+  deliverables?: string[];
   /** First-principles explanation: the theory the subject rests on. */
   foundation?: string;
   /** How the document, law or model is organized. */
@@ -644,9 +646,11 @@ const DEPTH: Record<string, Depth> = {
   },
 };
 
-export const ENTRY_DETAILS: Record<string, EntryDetail> = Object.fromEntries(
-  Object.entries(BASE).map(([slug, base]) => [slug, { ...base, ...DEPTH[slug] }]),
-);
+/** Full details where written, otherwise the subject-specific brief. */
+export const ENTRY_DETAILS: Record<string, EntryDetail> = {
+  ...ENTRY_BRIEFS,
+  ...Object.fromEntries(Object.entries(BASE).map(([slug, base]) => [slug, { ...base, ...DEPTH[slug] }])),
+};
 
 /** Slugs that carry full first-principles depth. */
 export const DEEP_ENTRY_SLUGS = Object.keys(DEPTH);

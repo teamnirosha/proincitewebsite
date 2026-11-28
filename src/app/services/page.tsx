@@ -8,9 +8,9 @@ import { pageMetadata } from "@/lib/seo";
 import { twoTone } from "@/lib/two-tone";
 
 export const metadata = pageMetadata({
-  title: "Services",
+  title: "Consulting Services: Advisory, Training & Audits",
   description:
-    "Advisory and implementation, training, audits and assessments, and certification and appraisal readiness — across standards, frameworks and regulations relevant to India and the United States.",
+    "Four connected services: advisory and implementation, training, audits and assessments, and certification readiness, built on one shared control base.",
   path: "/services",
 });
 

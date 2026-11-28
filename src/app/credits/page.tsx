@@ -4,8 +4,9 @@ import { MEDIA, PHOTOS, type PhotoKey } from "@/content/media";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
-  title: "Image credits",
-  description: "Sources, creators and licences for the photographs used on the Proincite Consulting website.",
+  title: "Image Credits and Usage Rights",
+  description:
+    "Where every image on the Proincite Consulting website comes from: original generated visuals, how each was produced and encoded, and the pages that use it.",
   path: "/credits",
 });
 
@@ -43,7 +44,7 @@ export default function CreditsPage() {
             Image <em>credits</em>
           </>
         }
-        lede="Photographs on this site are used under open licences. They show architecture and interiors for atmosphere only and do not depict Proincite's offices, clients or people."
+        lede="Every image on this site is an original visual generated for Proincite. They show architecture and interiors for atmosphere only and do not depict Proincite's offices, clients or people."
       />
       <Container className="max-w-4xl py-14 md:py-20">
         <ul className="space-y-4">
@@ -88,9 +89,9 @@ export default function CreditsPage() {
           })}
         </ul>
         <div className="mt-10">
-          <Notice title="Licences" tone="info">
-            CC0 works are dedicated to the public domain; credit is given as a courtesy. CC BY 2.0 works are used with the
-            attribution shown above and an indication of changes, as the licence requires.
+          <Notice title="Usage rights" tone="info">
+            These visuals were created for this website and are not stock or third-party photographs. They are
+            illustrative only: no image shows a real Proincite office, client, employee or event.
           </Notice>
         </div>
       </Container>

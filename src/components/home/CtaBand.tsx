@@ -3,7 +3,9 @@ import type { ReactNode } from "react";
 import { ButtonLink, Container } from "@/components/ui/primitives";
 import { SectionTransition } from "@/components/ui/SectionTransition";
 
-const STEPS = [
+export type CtaStep = readonly [title: string, detail: string];
+
+const STEPS: readonly CtaStep[] = [
   ["Share the context", "What you have been asked to demonstrate, by whom and by when."],
   ["Scoping conversation", "We confirm the obligation, scope and whether a standard is the right answer."],
   ["Scoped first phase", "A written proposal with deliverables, roles and any third-party involvement."],
@@ -22,6 +24,7 @@ export function CtaBand({
   ),
   eyebrow = "Start an engagement",
   idKey = "default",
+  steps = STEPS,
 }: {
   /** Two-tone heading: wrap the emphasis phrase in <em>. */
   title?: ReactNode;
@@ -29,6 +32,8 @@ export function CtaBand({
   /** Distinct per title variant: React <Activity> can keep a previously
    *  visited page's CTA band in the DOM, so heading ids must not collide. */
   idKey?: string;
+  /** Page-specific next steps; defaults to the general enquiry sequence. */
+  steps?: readonly CtaStep[];
 }) {
   const headingId = `cta-${idKey}`;
   return (
@@ -63,7 +68,7 @@ export function CtaBand({
           </div>
         </div>
         <ol data-reveal-stagger className="grid gap-3 lg:col-span-5">
-          {STEPS.map(([t, b], i) => (
+          {steps.map(([t, b], i) => (
             <li key={t} className="glass-night flex gap-4 rounded-2xl bg-night/70 p-5">
               <span className="font-mono text-xs text-signal-on-ink">0{i + 1}</span>
               <div>
