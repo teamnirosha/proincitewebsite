@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <clipPath id="inner">
+      <rect x="8.5" y="8.5" width="47" height="47"/>
+    </clipPath>
+  </defs>
+  <rect width="64" height="64" rx="2" fill="#ffffff"/>
+  <rect x="2.75" y="2.75" width="58.5" height="58.5" fill="none" stroke="#8e1b16" stroke-width="3.5"/>
+  <g clip-path="url(#inner)">
+    <rect x="8.5" y="8.5" width="47" height="47" fill="#8e1b16"/>
+    <circle cx="9.5" cy="21" r="19" fill="#ffffff"/>
+    <circle cx="43.5" cy="55.5" r="19" fill="#ffffff"/>
+  </g>
+</svg>

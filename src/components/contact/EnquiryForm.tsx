@@ -1,0 +1,352 @@
+"use client";
+
+import Link from "next/link";
+import { useId, useRef, useState, type FormEvent } from "react";
+import { cx } from "@/components/ui/primitives";
+import {
+  COUNTRIES,
+  INTERESTS,
+  LIMITS,
+  TIMELINES,
+  validateEnquiry,
+  type EnquiryErrors,
+  type EnquiryInput,
+} from "@/lib/enquiry";
+
+const INITIAL: EnquiryInput = {
+  name: "",
+  email: "",
+  organization: "",
+  role: "",
+  country: "",
+  interests: [],
+  timeline: "",
+  message: "",
+  consent: false,
+  website: "",
+};
+
+const FIELD_ORDER: (keyof EnquiryInput)[] = ["name", "email", "organization", "role", "country", "interests", "timeline", "message", "consent"];
+
+/**
+ * PREVIEW FORM — does not submit anywhere. No backend is connected in this
+ * milestone. On a valid "submit" it states clearly that nothing was sent.
+ * Future: replace `onSubmit` with a server action that re-validates with
+ * `validateEnquiry` and writes a draft record (see docs/ARCHITECTURE.md).
+ */
+export function EnquiryForm() {
+  const [values, setValues] = useState<EnquiryInput>(INITIAL);
+  const [errors, setErrors] = useState<EnquiryErrors>({});
+  const [attempted, setAttempted] = useState(false);
+  const [previewed, setPreviewed] = useState(false);
+  const summaryRef = useRef<HTMLDivElement>(null);
+  const resultRef = useRef<HTMLDivElement>(null);
+  const uid = useId();
+  const id = (k: string) => `${uid}-${k}`;
+
+  const update = <K extends keyof EnquiryInput>(key: K, value: EnquiryInput[K]) => {
+    const next = { ...values, [key]: value };
+    setValues(next);
+    setPreviewed(false);
+    if (attempted) setErrors(validateEnquiry(next));
+  };
+
+  const onSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    setAttempted(true);
+    const found = validateEnquiry(values);
+    setErrors(found);
+    if (Object.keys(found).length > 0) {
+      setPreviewed(false);
+      requestAnimationFrame(() => summaryRef.current?.focus());
+      return;
+    }
+    setPreviewed(true);
+    requestAnimationFrame(() => resultRef.current?.focus());
+  };
+
+  const errorList = FIELD_ORDER.filter((k) => errors[k]);
+  const describedBy = (k: keyof EnquiryInput, hint?: boolean) =>
+    [hint ? id(`${k}-hint`) : null, errors[k] ? id(`${k}-error`) : null].filter(Boolean).join(" ") || undefined;
+
+  const input =
+    "mt-2 block min-h-12 w-full rounded-sm border bg-white px-4 text-[0.9375rem] text-ink placeholder:text-ink-3 focus-visible:border-ink";
+  const border = (k: keyof EnquiryInput) => (errors[k] ? "border-signal" : "border-rule-strong");
+  const label = "block text-sm font-medium text-ink";
+
+  const fieldError = (k: keyof EnquiryInput) =>
+    errors[k] ? (
+      <p id={id(`${k}-error`)} className="mt-2 flex gap-2 text-sm text-signal">
+        <span aria-hidden="true">—</span>
+        {errors[k]}
+      </p>
+    ) : null;
+
+  return (
+    <form noValidate onSubmit={onSubmit} aria-describedby={id("form-note")} className="space-y-8">
+      <p id={id("form-note")} className="sr-only">
+        Preview form. Submitting does not send your enquiry.
+      </p>
+
+      {errorList.length > 0 && (
+        <div ref={summaryRef} tabIndex={-1} role="alert" className="border-l-2 border-signal bg-signal-soft/50 p-5 focus:outline-none">
+          <p className="font-medium text-ink">
+            {errorList.length === 1 ? "There is 1 problem" : `There are ${errorList.length} problems`} with this form
+          </p>
+          <ul className="mt-3 space-y-1.5 text-sm">
+            {errorList.map((k) => (
+              <li key={k}>
+                <a href={`#${id(k === "interests" ? "interests-0" : k)}`} className="text-signal underline underline-offset-4">
+                  {errors[k]}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      <div className="grid gap-6 sm:grid-cols-2">
+        <div>
+          <label htmlFor={id("name")} className={label}>
+            Full name <span className="text-signal" aria-hidden="true">*</span>
+          </label>
+          <input
+            id={id("name")}
+            name="name"
+            autoComplete="name"
+            required
+            aria-required="true"
+            maxLength={LIMITS.name + 20}
+            value={values.name}
+            onChange={(e) => update("name", e.target.value)}
+            aria-invalid={Boolean(errors.name)}
+            aria-describedby={describedBy("name")}
+            className={cx(input, border("name"))}
+          />
+          {fieldError("name")}
+        </div>
+        <div>
+          <label htmlFor={id("email")} className={label}>
+            Work email <span className="text-signal" aria-hidden="true">*</span>
+          </label>
+          <input
+            id={id("email")}
+            name="email"
+            type="email"
+            inputMode="email"
+            autoComplete="email"
+            required
+            aria-required="true"
+            value={values.email}
+            onChange={(e) => update("email", e.target.value)}
+            aria-invalid={Boolean(errors.email)}
+            aria-describedby={describedBy("email")}
+            className={cx(input, border("email"))}
+          />
+          {fieldError("email")}
+        </div>
+        <div>
+          <label htmlFor={id("organization")} className={label}>
+            Organization <span className="text-signal" aria-hidden="true">*</span>
+          </label>
+          <input
+            id={id("organization")}
+            name="organization"
+            autoComplete="organization"
+            required
+            aria-required="true"
+            value={values.organization}
+            onChange={(e) => update("organization", e.target.value)}
+            aria-invalid={Boolean(errors.organization)}
+            aria-describedby={describedBy("organization")}
+            className={cx(input, border("organization"))}
+          />
+          {fieldError("organization")}
+        </div>
+        <div>
+          <label htmlFor={id("role")} className={label}>
+            Role <span className="font-normal text-ink-3">(optional)</span>
+          </label>
+          <input
+            id={id("role")}
+            name="role"
+            autoComplete="organization-title"
+            value={values.role}
+            onChange={(e) => update("role", e.target.value)}
+            aria-invalid={Boolean(errors.role)}
+            aria-describedby={describedBy("role")}
+            className={cx(input, border("role"))}
+          />
+          {fieldError("role")}
+        </div>
+      </div>
+
+      <fieldset aria-describedby={describedBy("country")}>
+        <legend className={label}>
+          Where are you based? <span className="text-signal" aria-hidden="true">*</span>
+        </legend>
+        <div className="mt-3 flex flex-wrap gap-3">
+          {COUNTRIES.map((c, i) => (
+            <label
+              key={c}
+              className={cx(
+                "inline-flex min-h-11 cursor-pointer items-center gap-3 rounded-full border px-4 text-[0.9375rem] has-[:checked]:border-ink has-[:checked]:bg-ink has-[:checked]:text-paper has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-signal",
+                errors.country ? "border-signal" : "border-rule-strong",
+              )}
+            >
+              <input
+                id={i === 0 ? id("country") : undefined}
+                type="radio"
+                name="country"
+                value={c}
+                checked={values.country === c}
+                onChange={() => update("country", c)}
+                className="sr-only"
+              />
+              {c}
+            </label>
+          ))}
+        </div>
+        {fieldError("country")}
+      </fieldset>
+
+      <fieldset aria-describedby={describedBy("interests")}>
+        <legend className={label}>
+          What can we help with? <span className="text-signal" aria-hidden="true">*</span>
+        </legend>
+        <div className="mt-3 grid gap-2 sm:grid-cols-2">
+          {INTERESTS.map((it, i) => {
+            const checked = values.interests.includes(it);
+            return (
+              <label
+                key={it}
+                className={cx(
+                  "flex min-h-12 cursor-pointer items-center gap-3 rounded-sm border bg-white px-4 text-[0.9375rem] has-[:checked]:border-ink",
+                  errors.interests ? "border-signal" : "border-rule-strong",
+                )}
+              >
+                <input
+                  id={id(`interests-${i}`)}
+                  type="checkbox"
+                  name="interests"
+                  value={it}
+                  checked={checked}
+                  onChange={() =>
+                    update("interests", checked ? values.interests.filter((x) => x !== it) : [...values.interests, it])
+                  }
+                  className="size-4 accent-[var(--color-ink)]"
+                />
+                {it}
+              </label>
+            );
+          })}
+        </div>
+        {fieldError("interests")}
+      </fieldset>
+
+      <div className="sm:w-1/2">
+        <label htmlFor={id("timeline")} className={label}>
+          Timeline <span className="font-normal text-ink-3">(optional)</span>
+        </label>
+        <select
+          id={id("timeline")}
+          name="timeline"
+          value={values.timeline}
+          onChange={(e) => update("timeline", e.target.value)}
+          aria-invalid={Boolean(errors.timeline)}
+          aria-describedby={describedBy("timeline")}
+          className={cx(input, border("timeline"))}
+        >
+          <option value="">Select…</option>
+          {TIMELINES.map((t) => (
+            <option key={t}>{t}</option>
+          ))}
+        </select>
+        {fieldError("timeline")}
+      </div>
+
+      <div>
+        <label htmlFor={id("message")} className={label}>
+          What have you been asked to demonstrate? <span className="text-signal" aria-hidden="true">*</span>
+        </label>
+        <p id={id("message-hint")} className="mt-1 text-sm text-ink-3">
+          For example: the standard or regulation, who is asking, and any deadline. Please do not include confidential or
+          personal data.
+        </p>
+        <textarea
+          id={id("message")}
+          name="message"
+          rows={6}
+          required
+          aria-required="true"
+          value={values.message}
+          onChange={(e) => update("message", e.target.value)}
+          aria-invalid={Boolean(errors.message)}
+          aria-describedby={describedBy("message", true)}
+          className={cx(input, "py-3 leading-relaxed", border("message"))}
+        />
+        <div className="flex justify-between gap-4">
+          {fieldError("message")}
+          <p className="mt-2 ml-auto font-mono text-xs text-ink-3" aria-hidden="true">
+            {values.message.trim().length}/{LIMITS.message}
+          </p>
+        </div>
+      </div>
+
+      {/* Honeypot: hidden from people and assistive tech. */}
+      <div className="hidden" aria-hidden="true">
+        <label htmlFor={id("website")}>Website</label>
+        <input id={id("website")} name="website" tabIndex={-1} autoComplete="off" value={values.website} onChange={(e) => update("website", e.target.value)} />
+      </div>
+
+      <div>
+        <label className="flex cursor-pointer items-start gap-3 text-sm leading-relaxed text-ink-2">
+          <input
+            id={id("consent")}
+            type="checkbox"
+            name="consent"
+            checked={values.consent}
+            onChange={(e) => update("consent", e.target.checked)}
+            aria-invalid={Boolean(errors.consent)}
+            aria-describedby={describedBy("consent")}
+            className="mt-1 size-4 shrink-0 accent-[var(--color-ink)]"
+          />
+          <span>
+            I agree that Proincite may use these details to respond to my enquiry, as described in the{" "}
+            <Link href="/privacy" className="text-ink underline underline-offset-4">
+              privacy notice
+            </Link>
+            . <span className="text-signal" aria-hidden="true">*</span>
+          </span>
+        </label>
+        {fieldError("consent")}
+      </div>
+
+      <div className="flex flex-col gap-4 border-t border-rule pt-8 sm:flex-row sm:items-center">
+        <button
+          type="submit"
+          className="inline-flex min-h-12 items-center justify-center rounded-full bg-ink px-7 text-[0.9375rem] font-medium text-paper transition-colors hover:bg-signal"
+        >
+          Check enquiry
+        </button>
+        <p className="text-sm text-ink-3">Preview only — this form is not yet connected and will not send.</p>
+      </div>
+
+      {previewed && (
+        <div
+          ref={resultRef}
+          tabIndex={-1}
+          role="status"
+          className="rounded-sm border border-ink bg-white p-6 focus:outline-none"
+        >
+          <p className="eyebrow text-signal">Preview — not sent</p>
+          <p className="mt-3 font-display text-xl">Your enquiry passed validation, but it has not been sent.</p>
+          <p className="mt-2 leading-relaxed text-ink-2">
+            This form is a design preview and is not connected to any system. Nothing you entered has been transmitted or
+            stored. Enquiry handling will be enabled in a later release.
+          </p>
+        </div>
+      )}
+    </form>
+  );
+}
