@@ -42,34 +42,40 @@ export default function AboutPage() {
         lede="Proincite Consulting works with organizations in India and the United States across advisory, training, audits and assessments, and certification readiness — from information security and privacy to AI governance, quality and process maturity."
       />
 
-      <Container className="py-16 md:py-24">
-        <section aria-labelledby="principles" className="grid gap-12 lg:grid-cols-12">
-          <div className="lg:col-span-4" data-reveal>
+      <Container className="pt-8 pb-16 md:pt-10 md:pb-20">
+        <section aria-labelledby="principles" className="grid items-start gap-10 lg:grid-cols-12">
+          <div className="lg:sticky lg:top-28 lg:col-span-4" data-reveal>
             <Eyebrow index="01">Principles</Eyebrow>
             <h2 id="principles" className="mt-5 font-display text-title">
               What clients <em>can hold us to</em>
             </h2>
+            <p className="mt-4 text-sm leading-relaxed text-ink-2">
+              Four operating commitments that govern how we scope engagements, classify frameworks, and hand over systems.
+            </p>
           </div>
           <ol data-reveal-stagger className="grid gap-4 sm:grid-cols-2 lg:col-span-8">
             {PRINCIPLES.map((p, i) => (
-              <li key={p.t} className="card-lift rounded-2xl border border-line bg-white p-7">
+              <li key={p.t} className="card-lift rounded-2xl border border-line bg-white p-6">
                 <span className="font-mono text-xs text-signal">0{i + 1}</span>
-                <h3 className="mt-4 font-display text-xl">{p.t}</h3>
-                <p className="mt-3 leading-relaxed text-ink-2">{p.b}</p>
+                <h3 className="mt-3 font-display text-xl text-ink">{p.t}</h3>
+                <p className="mt-2.5 text-sm leading-relaxed text-ink-2">{p.b}</p>
               </li>
             ))}
           </ol>
         </section>
 
-        <section aria-labelledby="company" className="mt-24 grid gap-12 border-t-2 border-ink pt-12 lg:grid-cols-12" data-reveal>
-          <div className="lg:col-span-4">
-            <Eyebrow index="02">Company profile</Eyebrow>
-            <h2 id="company" className="mt-5 font-display text-title">
-              The details, <em>as they are confirmed</em>
-            </h2>
-            <EditorialFigure slot="editorialStair" className="mt-10 max-w-xs" />
-          </div>
-          <div className="space-y-6 lg:col-span-8">
+        <section
+          aria-labelledby="company"
+          className="mt-16 grid items-center gap-10 border-t border-rule pt-14 lg:grid-cols-12"
+          data-reveal
+        >
+          <div className="space-y-6 lg:col-span-7">
+            <div>
+              <Eyebrow index="02">Company profile</Eyebrow>
+              <h2 id="company" className="mt-5 font-display text-title">
+                The details, <em>as they are confirmed</em>
+              </h2>
+            </div>
             <p className="leading-relaxed text-ink-2">
               We would rather publish less than publish something we cannot evidence. Leadership profiles, office
               locations, team credentials, client stories and any accreditations or partner authorizations will appear here as
@@ -81,10 +87,17 @@ export default function AboutPage() {
               written permission.
             </Notice>
           </div>
+          <div className="lg:col-span-5">
+            <EditorialFigure slot="editorialStair" aspect="aspect-[4/3]" className="self-start" />
+          </div>
         </section>
 
-        <section aria-labelledby="about-faq" className="mt-24 grid gap-12 border-t-2 border-ink pt-12 lg:grid-cols-12" data-reveal>
-          <div className="lg:col-span-4">
+        <section
+          aria-labelledby="about-faq"
+          className="mt-16 grid items-start gap-10 border-t border-rule pt-14 lg:grid-cols-12"
+          data-reveal
+        >
+          <div className="lg:sticky lg:top-28 lg:col-span-4">
             <Eyebrow index="03">Questions</Eyebrow>
             <h2 id="about-faq" className="mt-5 font-display text-title">
               On credentials <em>and delivery</em>
@@ -92,7 +105,7 @@ export default function AboutPage() {
           </div>
           <div className="lg:col-span-8">
             <Faq items={ABOUT_FAQ} />
-            <ButtonLink href="/contact" className="mt-10">
+            <ButtonLink href="/contact" className="mt-8">
               Start a conversation
             </ButtonLink>
           </div>
