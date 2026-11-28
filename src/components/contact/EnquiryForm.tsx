@@ -29,16 +29,17 @@ const INITIAL: EnquiryInput = {
 const FIELD_ORDER: (keyof EnquiryInput)[] = ["name", "email", "organization", "role", "country", "interests", "timeline", "message", "consent"];
 
 /**
- * PREVIEW FORM — does not submit anywhere. No backend is connected in this
- * milestone. On a valid "submit" it states clearly that nothing was sent.
- * Future: replace `onSubmit` with a server action that re-validates with
- * `validateEnquiry` and writes a draft record (see docs/ARCHITECTURE.md).
+ * Contact enquiry form — validates client-side with `validateEnquiry` and
+ * submits to `POST /api/enquiry`, which re-validates and stores the record in
+ * Supabase (`enquiries` table).
  */
 export function EnquiryForm() {
   const [values, setValues] = useState<EnquiryInput>(INITIAL);
   const [errors, setErrors] = useState<EnquiryErrors>({});
   const [attempted, setAttempted] = useState(false);
-  const [previewed, setPreviewed] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const summaryRef = useRef<HTMLDivElement>(null);
   const resultRef = useRef<HTMLDivElement>(null);
   const uid = useId();
@@ -47,22 +48,47 @@ export function EnquiryForm() {
   const update = <K extends keyof EnquiryInput>(key: K, value: EnquiryInput[K]) => {
     const next = { ...values, [key]: value };
     setValues(next);
-    setPreviewed(false);
+    setSubmitted(false);
+    setSubmitError(null);
     if (attempted) setErrors(validateEnquiry(next));
   };
 
-  const onSubmit = (e: FormEvent) => {
+  const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setAttempted(true);
+    setSubmitError(null);
     const found = validateEnquiry(values);
     setErrors(found);
     if (Object.keys(found).length > 0) {
-      setPreviewed(false);
+      setSubmitted(false);
       requestAnimationFrame(() => summaryRef.current?.focus());
       return;
     }
-    setPreviewed(true);
-    requestAnimationFrame(() => resultRef.current?.focus());
+
+    setSubmitting(true);
+    try {
+      const res = await fetch("/api/enquiry", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(values),
+      });
+      const data = (await res.json().catch(() => ({}))) as { error?: string; errors?: EnquiryErrors };
+      if (!res.ok) {
+        if (data.errors) setErrors(data.errors);
+        setSubmitError(data.error ?? "Unable to submit your enquiry right now.");
+        setSubmitted(false);
+        return;
+      }
+      setSubmitted(true);
+      setValues(INITIAL);
+      setAttempted(false);
+      requestAnimationFrame(() => resultRef.current?.focus());
+    } catch {
+      setSubmitError("Network error while sending your enquiry. Please try again.");
+      setSubmitted(false);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const errorList = FIELD_ORDER.filter((k) => errors[k]);
@@ -85,7 +111,7 @@ export function EnquiryForm() {
   return (
     <form noValidate onSubmit={onSubmit} aria-describedby={id("form-note")} className="space-y-8">
       <p id={id("form-note")} className="sr-only">
-        Preview form. Submitting does not send your enquiry.
+        Enquiry form. Submitting sends your details to Proincite Consulting.
       </p>
 
       {errorList.length > 0 && (
@@ -234,7 +260,7 @@ export function EnquiryForm() {
                   onChange={() =>
                     update("interests", checked ? values.interests.filter((x) => x !== it) : [...values.interests, it])
                   }
-                  className="size-4 accent-[var(--color-ink)]"
+                  className="size-[1.125rem] shrink-0 accent-[var(--color-ink)]"
                 />
                 {it}
               </label>
@@ -309,7 +335,7 @@ export function EnquiryForm() {
             onChange={(e) => update("consent", e.target.checked)}
             aria-invalid={Boolean(errors.consent)}
             aria-describedby={describedBy("consent")}
-            className="mt-1 size-4 shrink-0 accent-[var(--color-ink)]"
+            className="mt-0.5 size-[1.125rem] shrink-0 accent-[var(--color-ink)]"
           />
           <span>
             I agree that Proincite may use these details to respond to my enquiry, as described in the{" "}
@@ -325,25 +351,31 @@ export function EnquiryForm() {
       <div className="flex flex-col gap-4 border-t border-rule pt-8 sm:flex-row sm:items-center">
         <button
           type="submit"
-          className="inline-flex min-h-12 items-center justify-center rounded-full bg-ink px-7 text-[0.9375rem] font-medium text-paper transition-colors hover:bg-signal"
+          disabled={submitting}
+          className="inline-flex min-h-12 items-center justify-center rounded-full bg-ink px-7 text-[0.9375rem] font-medium text-paper transition-colors hover:bg-signal disabled:cursor-not-allowed disabled:opacity-60"
         >
-          Check enquiry
+          {submitting ? "Sending enquiry..." : "Send enquiry"}
         </button>
-        <p className="text-sm text-ink-3">Preview only — this form is not yet connected and will not send.</p>
+        <p className="text-sm text-ink-3">Your details are used solely to respond to this enquiry.</p>
       </div>
 
-      {previewed && (
+      {submitError && (
+        <div role="alert" className="border-l-2 border-signal bg-signal-soft/50 p-4 text-sm text-ink">
+          {submitError}
+        </div>
+      )}
+
+      {submitted && (
         <div
           ref={resultRef}
           tabIndex={-1}
           role="status"
-          className="rounded-sm border border-ink bg-white p-6 focus:outline-none"
+          className="rounded-sm border border-verdigris bg-white p-6 focus:outline-none"
         >
-          <p className="eyebrow text-signal">Preview — not sent</p>
-          <p className="mt-3 font-display text-xl">Your enquiry passed validation, but it has not been sent.</p>
+          <p className="eyebrow text-verdigris">Enquiry received</p>
+          <p className="mt-3 font-display text-xl">Thank you — your enquiry has been recorded.</p>
           <p className="mt-2 leading-relaxed text-ink-2">
-            This form is a design preview and is not connected to any system. Nothing you entered has been transmitted or
-            stored. Enquiry handling will be enabled in a later release.
+            We have saved your details and will review your scope and timeline before following up.
           </p>
         </div>
       )}

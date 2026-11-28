@@ -30,7 +30,7 @@ export function Breadcrumbs({ crumbs, tone = "ink" }: { crumbs: Crumb[]; tone?: 
                   </span>
                 ) : (
                   <>
-                    <Link href={c.path} className={cx("link-underline", night ? "hover:text-paper" : "hover:text-ink")}>
+                    <Link href={c.path} className={cx("link-underline -my-1.5 inline-flex min-h-6 items-center py-1.5", night ? "hover:text-paper" : "hover:text-ink")}>
                       {c.name}
                     </Link>
                     <span aria-hidden="true" className={night ? "text-white/25" : "text-rule-strong"}>

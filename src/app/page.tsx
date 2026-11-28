@@ -219,10 +219,10 @@ export default function HomePage() {
                 </li>
               ))}
             </ul>
-            <div className="mt-3.5 flex justify-end">
+            <div className="mt-1.5 flex justify-end">
               <Link
                 href="/standards"
-                className="group inline-flex items-center gap-1.5 text-xs font-medium text-mist transition-colors hover:text-paper"
+                className="group inline-flex min-h-8 items-center gap-1.5 text-xs font-medium text-mist transition-colors hover:text-paper"
               >
                 Unified evidence
                 <ArrowIcon className="size-3.5 transition-transform group-hover:translate-x-0.5" />
@@ -312,7 +312,7 @@ export default function HomePage() {
                 Four disciplines, <em>one accountable program.</em>
               </h2>
             </div>
-            <Link href="/services" className="group inline-flex items-center gap-2 text-sm font-medium">
+            <Link href="/services" className="group inline-flex min-h-11 items-center gap-2 text-sm font-medium">
               <span className="link-underline">All services</span>
               <ArrowIcon className="size-4 transition-transform group-hover:translate-x-0.5" />
             </Link>
@@ -338,7 +338,7 @@ export default function HomePage() {
                 <h3 className="font-display text-title">
                   <Link
                     href={`/services/${p.slug}`}
-                    className="after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-signal"
+                    className="after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-signal"
                   >
                     {p.name}
                   </Link>

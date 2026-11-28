@@ -136,9 +136,9 @@ export default async function PillarPage({ params }: PageProps<"/services/[slug]
                 <ul className="mt-2 divide-y divide-rule">
                   {items.map((e) => (
                     <li key={e.slug}>
-                      <Link href={`/standards/${e.slug}`} className="group flex items-center justify-between gap-3 py-3 transition-transform duration-300 hover:translate-x-0.5">
-                        <span className="group-hover:text-signal">{e.name}</span>
-                        <KindBadge kind={e.kind} className="shrink-0 scale-90" />
+                      <Link href={`/standards/${e.slug}`} className="group flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 py-3 transition-transform duration-300 hover:translate-x-0.5">
+                        <span className="min-w-0 group-hover:text-signal">{e.name}</span>
+                        <KindBadge kind={e.kind} className="max-w-full shrink-0 origin-left scale-90" />
                       </Link>
                     </li>
                   ))}

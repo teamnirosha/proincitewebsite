@@ -44,16 +44,17 @@ export function MobileNav({ items }: { items: Item[] }) {
         return;
       }
       if (e.key !== "Tab" || !panel) return;
-      const focusables = Array.from(panel.querySelectorAll<HTMLElement>("a[href], button:not([disabled])"));
-      const first = focusables[0];
-      const last = focusables[focusables.length - 1];
-      if (e.shiftKey && document.activeElement === first) {
-        e.preventDefault();
-        last?.focus();
-      } else if (!e.shiftKey && document.activeElement === last) {
-        e.preventDefault();
-        first?.focus();
-      }
+      // The toggle (now "Close menu") stays in the cycle so it is reachable by Tab.
+      const focusables = [
+        toggleRef.current,
+        ...Array.from(panel.querySelectorAll<HTMLElement>("a[href], button:not([disabled])")),
+      ].filter((el): el is HTMLElement => Boolean(el));
+      // The toggle lives in the header and the panel at the end of <body>, so
+      // DOM order can't be relied on: move focus explicitly, with wrap-around.
+      e.preventDefault();
+      const at = focusables.indexOf(document.activeElement as HTMLElement);
+      const next = at === -1 ? 0 : (at + (e.shiftKey ? -1 : 1) + focusables.length) % focusables.length;
+      focusables[next]?.focus();
     };
     const onResize = () => {
       if (window.matchMedia("(min-width: 1024px)").matches) close(false);
@@ -100,9 +101,12 @@ export function MobileNav({ items }: { items: Item[] }) {
         role="dialog"
         aria-modal="true"
         aria-label="Site menu"
-        className="surface-night on-ink fixed inset-x-0 top-[4.75rem] bottom-0 z-40 overflow-y-auto border-t border-white/10 text-paper lg:hidden"
+        className="surface-night on-ink fixed inset-x-0 top-[4.75rem] bottom-0 z-40 overflow-y-auto overscroll-contain border-t border-white/10 text-paper lg:hidden"
       >
-        <nav aria-label="Mobile" className="px-5 pt-6 pb-10 sm:px-8">
+        <nav
+          aria-label="Mobile"
+          className="mx-auto max-w-3xl pt-6 pr-[max(1.25rem,env(safe-area-inset-right))] pb-[max(2.5rem,env(safe-area-inset-bottom))] pl-[max(1.25rem,env(safe-area-inset-left))] sm:pr-[max(2rem,env(safe-area-inset-right))] sm:pl-[max(2rem,env(safe-area-inset-left))] [@media(max-height:500px)]:pt-2"
+        >
           <ul className="divide-y divide-white/10 border-y border-white/10">
             {items.map((item, i) => {
               const active = isActivePath(pathname, item.href);
@@ -113,7 +117,7 @@ export function MobileNav({ items }: { items: Item[] }) {
                     onClick={() => close(false)}
                     aria-current={active ? "page" : undefined}
                     className={cx(
-                      "flex items-baseline gap-4 py-5 font-display text-[1.75rem] leading-none tracking-[-0.02em]",
+                      "flex items-baseline gap-4 py-5 font-display text-[1.75rem] leading-none tracking-[-0.02em] [@media(max-height:500px)]:py-3.5 [@media(max-height:500px)]:text-2xl",
                       active ? "text-signal-on-ink" : "text-paper",
                     )}
                   >
