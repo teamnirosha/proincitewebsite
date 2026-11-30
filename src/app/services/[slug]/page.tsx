@@ -162,13 +162,13 @@ export default async function PillarPage({ params }: PageProps<"/services/[slug]
                     <span className="relative z-10 flex size-11 items-center justify-center rounded-full border border-rule-strong bg-night font-display text-lg text-paper transition-colors duration-300 group-hover:border-signal-on-ink group-hover:bg-signal md:size-12 md:text-xl">
                       {i + 1}
                     </span>
-                    <div className="surface-night grain on-ink rounded-2xl border border-white/10 p-5 text-paper transition-colors duration-300 group-hover:border-white/25 md:p-6">
+                    <div className="surface-night grain on-ink rounded-2xl border border-white/10 p-4 text-paper transition-colors duration-300 group-hover:border-white/25 sm:p-5 md:p-6">
                       <p className="eyebrow text-signal-on-ink">Phase {String(i + 1).padStart(2, "0")}</p>
                       <h3 id={`phase-${ph.id}-title`} className="mt-1.5 font-display text-xl text-paper">
                         {ph.title}
                       </h3>
                       <p className="mt-2 text-sm leading-relaxed text-mist">{ph.purpose}</p>
-                      <p className="mt-3 text-sm leading-relaxed text-mist-2">
+                      <p className="mt-3 hidden text-sm leading-relaxed text-mist-2 sm:block">
                         <strong className="font-medium text-paper">In practice: </strong>
                         {ph.practice}
                       </p>
