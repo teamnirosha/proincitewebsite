@@ -8,6 +8,7 @@ import { KindBadge, StatusBadge } from "@/components/ui/primitives";
 import { CATALOGUE } from "@/content/catalogue";
 import { DOMAIN_BY_SLUG, DOMAINS, KINDS } from "@/content/taxonomy";
 import type { DomainSlug, EntryKind, Jurisdiction } from "@/content/types";
+import { twoTone } from "@/lib/two-tone";
 
 const JURISDICTIONS: Jurisdiction[] = [
   "International",
@@ -218,7 +219,7 @@ export function CatalogueExplorer() {
               <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-rule pb-3">
                 <h2 id={`domain-${domain.slug}`} className="font-display text-title text-ink">
                   <span className="mr-3 font-mono text-xs text-signal">{num}</span>
-                  {domain.short}
+                  {twoTone(domain.short)}
                 </h2>
                 <span className="font-mono text-xs text-ink-3">
                   {items.length} {items.length === 1 ? "entry" : "entries"}

@@ -5,12 +5,23 @@ import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { cx } from "@/components/ui/primitives";
-import { isActivePath } from "@/lib/site";
+import { CONTACT, isActivePath } from "@/lib/site";
 
 interface Item {
   href: string;
   label: string;
 }
+
+const ITEM_HINTS: Record<string, string> = {
+  "/": "Overview & capabilities",
+  "/services": "Advisory, audits & readiness",
+  "/standards": "69 classified subjects & schemes",
+  "/latest-updates": "Regulatory alerts & framework news",
+  "/insights": "Regulatory alerts & framework news",
+  "/blog": "Latest articles & analysis",
+  "/about": "Principles & team",
+  "/contact": "Direct enquiry & consultations",
+};
 
 /**
  * Accessible mobile menu:
@@ -76,14 +87,15 @@ export function MobileNav({ items }: { items: Item[] }) {
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((v) => !v)}
-        className="relative z-50 inline-flex size-11 items-center justify-center rounded-full border border-white/20 text-paper transition-colors hover:border-paper"
+        className="relative z-50 inline-flex size-9 sm:size-11 items-center justify-center rounded-full border border-white/20 text-paper transition-colors hover:border-paper"
       >
         <span className="sr-only">{open ? "Close menu" : "Open menu"}</span>
-        <svg viewBox="0 0 20 20" className="size-5" aria-hidden="true">
+        <svg viewBox="0 0 20 20" className="size-4 sm:size-5" aria-hidden="true">
           <path
-            d={open ? "M4 4l12 12M16 4 4 16" : "M3 6.5h14M3 13.5h14"}
+            d={open ? "M4 4l12 12M16 4 4 16" : "M3 5h14M3 10h14M3 15h14"}
             stroke="currentColor"
             strokeWidth="1.6"
+            strokeLinecap="round"
             fill="none"
           />
         </svg>
@@ -103,11 +115,15 @@ export function MobileNav({ items }: { items: Item[] }) {
         aria-label="Site menu"
         className="surface-night on-ink fixed inset-x-0 top-[4.75rem] bottom-0 z-40 overflow-y-auto overscroll-contain border-t border-white/10 text-paper lg:hidden"
       >
+        <div
+          className="bg-register-night pointer-events-none absolute inset-0 opacity-40"
+          aria-hidden="true"
+        />
         <nav
           aria-label="Mobile"
-          className="mx-auto max-w-3xl pt-6 pr-[max(1.25rem,env(safe-area-inset-right))] pb-[max(2.5rem,env(safe-area-inset-bottom))] pl-[max(1.25rem,env(safe-area-inset-left))] sm:pr-[max(2rem,env(safe-area-inset-right))] sm:pl-[max(2rem,env(safe-area-inset-left))] [@media(max-height:500px)]:pt-2"
+          className="relative mx-auto max-w-lg px-4 pt-3.5 pb-[max(2rem,env(safe-area-inset-bottom))] sm:px-6 sm:pt-5"
         >
-          <ul className="divide-y divide-white/10 border-y border-white/10">
+          <ul className="space-y-1">
             {items.map((item, i) => {
               const active = isActivePath(pathname, item.href);
               return (
@@ -117,22 +133,83 @@ export function MobileNav({ items }: { items: Item[] }) {
                     onClick={() => close(false)}
                     aria-current={active ? "page" : undefined}
                     className={cx(
-                      "flex items-baseline gap-4 py-5 font-display text-[1.75rem] leading-none tracking-[-0.02em] [@media(max-height:500px)]:py-3.5 [@media(max-height:500px)]:text-2xl",
-                      active ? "text-signal-on-ink" : "text-paper",
+                      "group flex items-center justify-between rounded-xl px-3.5 py-2.5 transition-colors duration-150 sm:py-3",
+                      active
+                        ? "border border-white/15 bg-white/[0.08] text-signal-on-ink shadow-[0_2px_12px_rgba(0,0,0,0.25)]"
+                        : "text-paper hover:bg-white/5 active:bg-white/10",
                     )}
                   >
-                    <span className="font-mono text-xs tracking-[0.14em] text-mist-2" aria-hidden="true">
-                      0{i + 1}
+                    <div className="flex items-center gap-3">
+                      <span
+                        className={cx(
+                          "font-mono text-[0.6875rem] tracking-[0.1em]",
+                          active ? "text-signal-on-ink" : "text-mist-2",
+                        )}
+                        aria-hidden="true"
+                      >
+                        0{i + 1}
+                      </span>
+                      <div>
+                        <p
+                          className={cx(
+                            "font-display text-lg font-light leading-tight sm:text-xl",
+                            active ? "text-signal-on-ink" : "text-paper",
+                          )}
+                        >
+                          {item.label}
+                        </p>
+                        {ITEM_HINTS[item.href] && (
+                          <p className="mt-0.5 text-[0.6875rem] leading-tight text-mist-2">
+                            {ITEM_HINTS[item.href]}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                    <span
+                      className={cx(
+                        "flex size-6 items-center justify-center rounded-full border text-[0.6875rem] transition-transform duration-200 group-active:translate-x-0.5 sm:size-7",
+                        active
+                          ? "border-signal-on-ink/40 bg-signal-on-ink/10 text-signal-on-ink"
+                          : "border-white/10 text-mist-2 group-hover:border-white/25 group-hover:text-paper",
+                      )}
+                      aria-hidden="true"
+                    >
+                      →
                     </span>
-                    {item.label}
                   </Link>
                 </li>
               );
             })}
           </ul>
-          <p className="mt-8 max-w-sm text-sm leading-relaxed text-mist">
-            Advisory, training, audits and certification readiness for organizations in India and the United States.
-          </p>
+
+          {/* Quick contact strip */}
+          <div className="mt-5 border-t border-white/10 pt-4">
+            <div className="flex items-center justify-between gap-3">
+              <p className="eyebrow text-[0.6875rem] text-signal-on-ink">Direct contact</p>
+              <span className="font-mono text-[0.625rem] text-mist-2">India · US</span>
+            </div>
+            <div className="mt-2.5 grid grid-cols-2 gap-2.5">
+              <a
+                href={CONTACT.telHref}
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-xs font-medium text-paper transition-colors hover:border-white/30 hover:bg-white/10 active:scale-[0.98]"
+              >
+                <span aria-hidden="true">📞</span>
+                <span>{CONTACT.phoneDisplay}</span>
+              </a>
+              <a
+                href={CONTACT.whatsappHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#25D366]/30 bg-[#25D366]/10 px-3 py-2 text-xs font-medium text-[#25D366] transition-colors hover:bg-[#25D366]/20 active:scale-[0.98]"
+              >
+                <span aria-hidden="true">💬</span>
+                <span>WhatsApp</span>
+              </a>
+            </div>
+            <p className="mt-3.5 text-center text-[0.6875rem] leading-relaxed text-mist-2/80">
+              Advisory, training, audits &amp; readiness for India and the United States.
+            </p>
+          </div>
         </nav>
       </div>,
           document.body,

@@ -7,12 +7,13 @@ import { MediaSlot } from "@/components/art/MediaSlot";
 import { PILLAR_MEDIA } from "@/content/media";
 import { TrustBand } from "@/components/home/TrustBand";
 import { Faq } from "@/components/ui/Faq";
+import { PillarCarousel } from "@/components/home/PillarCarousel";
 import { ArrowIcon, ButtonLink, Container, Eyebrow, JsonLd, KindBadge } from "@/components/ui/primitives";
 import { SectionTransition } from "@/components/ui/SectionTransition";
 import { CATALOGUE, FEATURED_ENTRIES } from "@/content/catalogue";
 import { HOME_FAQ } from "@/content/faq";
 import { PILLARS } from "@/content/pillars";
-import { DOMAINS, KINDS } from "@/content/taxonomy";
+import { DOMAINS } from "@/content/taxonomy";
 import type { DomainSlug } from "@/content/types";
 import { faqJsonLd, pageMetadata } from "@/lib/seo";
 import { SITE } from "@/lib/site";
@@ -127,6 +128,64 @@ const MARKETS = [
   },
 ] as const;
 
+function PillarCard({ p }: { p: (typeof PILLARS)[number] }) {
+  return (
+    <li
+      data-pillar-item=""
+      className="card-lift group flex flex-col overflow-hidden rounded-2xl border border-line bg-white"
+    >
+      {/* Visual header: compact photograph with smooth hover zoom. */}
+      <div className="relative h-40 overflow-hidden" aria-hidden="true">
+        <MediaSlot
+          slot={PILLAR_MEDIA[p.slug]}
+          sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
+          className="transition-transform duration-[1100ms] ease-[var(--ease-out-quint)] group-hover:scale-[1.06]"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-night/55 via-night/10 to-transparent" />
+        <span className="absolute top-3.5 left-4 rounded-full bg-night/60 px-2.5 py-0.5 font-mono text-xs text-paper backdrop-blur-sm">
+          {p.index}
+        </span>
+        <PillarGlyph pillar={p.slug} className="absolute right-4 bottom-3.5 size-9 rounded-lg bg-white/90 p-1.5 text-ink shadow-[var(--shadow-card)]" />
+      </div>
+      <div className="flex flex-1 flex-col p-5 sm:p-6">
+        <h3 className="font-display text-[1.25rem] leading-snug text-ink [&_em]:text-signal">
+          <Link
+            href={`/services/${p.slug}`}
+            className="after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-signal"
+          >
+            {twoTone(p.name)}
+          </Link>
+        </h3>
+        <p className="mt-1.5 text-xs font-medium text-ink-3">{p.tagline}</p>
+
+        {/* Deliverables checklist — concrete, high-signal proof points */}
+        <div className="mt-3.5 border-t border-line/80 pt-3">
+          <p className="font-mono text-[0.625rem] font-semibold uppercase tracking-wider text-ink-3">
+            Key outcomes
+          </p>
+          <ul className="mt-2 space-y-1.5 text-xs text-ink-2">
+            {p.deliverables.slice(0, 3).map((d) => (
+              <li key={d} className="flex items-start gap-2">
+                <svg viewBox="0 0 16 16" fill="none" className="mt-0.5 size-3.5 shrink-0 text-verdigris" aria-hidden="true">
+                  <path d="M13.25 4.75L6 12L2.75 8.75" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+                <span className="leading-snug">{d}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        {/* CTA button */}
+        <div className="mt-5 pt-1">
+          <span className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-ink px-4 py-2.5 text-sm font-medium text-paper shadow-sm transition-colors duration-300 group-hover:bg-signal">
+            Explore discipline <ArrowIcon className="size-4 transition-transform duration-300 group-hover:translate-x-1" />
+          </span>
+        </div>
+      </div>
+    </li>
+  );
+}
+
 export default function HomePage() {
   const hubHighlights = FEATURED_ENTRIES.slice(0, 6);
 
@@ -163,25 +222,30 @@ export default function HomePage() {
           className="bg-register-night pointer-events-none absolute inset-0 -z-10 opacity-50 [mask-image:linear-gradient(90deg,black,transparent_45%)]"
           aria-hidden="true"
         />
-        <Container className="relative grid w-full items-center gap-8 py-8 md:py-10 lg:grid-cols-12 lg:gap-x-8 lg:gap-y-8">
+        {/* Mobile: extra bottom room keeps the coverage card and stats clear of the floating WhatsApp button. */}
+        <Container className="relative grid w-full items-center gap-7 pt-10 pb-24 sm:gap-8 md:py-10 lg:grid-cols-12 lg:gap-x-8 lg:gap-y-8">
           <div className="lg:col-span-7 xl:col-span-6">
             <p
               data-hero-item
-              className="glass-night inline-flex max-w-full items-center gap-3 rounded-full bg-night/55 py-1.5 pr-4 pl-3 font-mono text-[0.6875rem] tracking-[0.12em] text-mist uppercase"
+              className="glass-night inline-flex max-w-full items-center gap-3 rounded-2xl bg-night/55 py-2 pr-4 pl-3 font-mono text-[0.625rem] leading-relaxed tracking-[0.1em] text-mist uppercase sm:rounded-full sm:py-1.5 sm:text-[0.6875rem] sm:leading-normal sm:tracking-[0.12em]"
             >
               <span className="pulse-dot relative inline-flex size-2 shrink-0 rounded-full bg-teal-on-ink text-teal-on-ink" aria-hidden="true" />
+              {/* Two deliberate lines on phones; one line from sm up. */}
               <span>
-                <span className="text-paper">Advisory</span> · Training · Audits · <span className="whitespace-nowrap">Certification readiness</span>
+                <span className="text-paper">Advisory</span> · Training · Audits
+                <span className="max-sm:hidden"> · </span>
+                <br className="sm:hidden" />
+                <span className="whitespace-nowrap">Certification readiness</span>
               </span>
             </p>
-            <h1 id="hero-title" data-hero-item data-hero-split className="mt-5 font-display text-display font-light">
+            <h1 id="hero-title" data-hero-item data-hero-split className="mt-6 font-display text-display font-light sm:mt-5">
               Assurance that holds up <em className="font-normal text-signal-on-ink">under scrutiny.</em>
             </h1>
             <p data-hero-item className="mt-5 max-w-lg text-lede text-mist">
               Practical standards, security and governance systems for organizations in India and the United States — built to
               stand up at every audit.
             </p>
-            <div data-hero-item className="mt-7 flex flex-wrap gap-3">
+            <div data-hero-item className="mt-8 flex flex-wrap gap-3 sm:mt-7">
               <ButtonLink href="/contact" variant="light" magnetic>
                 Start an enquiry
               </ButtonLink>
@@ -315,48 +379,11 @@ export default function HomePage() {
             </Link>
           </div>
 
-          <ol data-reveal-stagger className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {PILLARS.map((p) => (
-              <li key={p.slug} className="card-lift group flex flex-col overflow-hidden rounded-2xl border border-line bg-white">
-                {/* Visual header: compact photograph with smooth hover zoom. */}
-                <div className="relative h-40 overflow-hidden" aria-hidden="true">
-                  <MediaSlot
-                    slot={PILLAR_MEDIA[p.slug]}
-                    sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
-                    className="transition-transform duration-[1100ms] ease-[var(--ease-out-quint)] group-hover:scale-[1.06]"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-night/55 via-night/10 to-transparent" />
-                  <span className="absolute top-3.5 left-4 rounded-full bg-night/60 px-2.5 py-0.5 font-mono text-xs text-paper backdrop-blur-sm">
-                    {p.index}
-                  </span>
-                  <PillarGlyph pillar={p.slug} className="absolute right-4 bottom-3.5 size-9 rounded-lg bg-white/90 p-1.5 text-ink shadow-[var(--shadow-card)]" />
-                </div>
-                <div className="flex flex-1 flex-col p-6">
-                  <h3 className="font-display text-[1.3125rem] leading-snug text-ink [&_em]:text-signal">
-                    <Link
-                      href={`/services/${p.slug}`}
-                      className="after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-signal"
-                    >
-                      {twoTone(p.name)}
-                    </Link>
-                  </h3>
-                  <p className="mt-2.5 text-sm leading-relaxed text-ink-2">{p.tagline}</p>
-                  <ul className="mt-5 flex flex-wrap gap-1.5">
-                    {p.engagements.slice(0, 2).map((e) => (
-                      <li key={e.title} className="rounded-full border border-line bg-paper/60 px-3 py-1 text-xs text-ink-2">
-                        {e.title}
-                      </li>
-                    ))}
-                  </ul>
-                  <div className="mt-auto flex justify-center pt-6">
-                    <span className="inline-flex items-center gap-2 rounded-full border border-line bg-paper px-6 py-2.5 text-sm font-medium text-ink transition-colors duration-300 group-hover:border-signal group-hover:bg-signal group-hover:text-paper">
-                      Explore <ArrowIcon className="size-4 transition-transform duration-300 group-hover:translate-x-0.5" />
-                    </span>
-                  </div>
-                </div>
-              </li>
+          <PillarCarousel
+            items={PILLARS.map((p) => (
+              <PillarCard key={p.slug} p={p} />
             ))}
-          </ol>
+          />
         </Container>
       </section>
       <SectionTransition from="white" to="paper" />
@@ -491,12 +518,15 @@ export default function HomePage() {
               Two markets, <em>increasingly one compliance conversation.</em>
             </h2>
           </div>
-          <div className="mt-16 grid gap-6 md:grid-cols-2">
-            {MARKETS.map((m) => (
+          <PillarCarousel
+            ariaLabel="Focus markets"
+            desktopClassName="mt-16 hidden gap-6 md:grid md:grid-cols-2"
+            cardClassName="w-[85vw] max-w-[360px]"
+            items={MARKETS.map((m) => (
               <article
                 key={m.market}
                 data-reveal="scale"
-                className="relative flex flex-col overflow-hidden rounded-2xl border border-line bg-white p-7 shadow-[var(--shadow-card)] md:p-10"
+                className="relative flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-white p-7 shadow-[var(--shadow-card)] md:p-10"
               >
                 <span
                   aria-hidden="true"
@@ -521,7 +551,7 @@ export default function HomePage() {
                 </ul>
               </article>
             ))}
-          </div>
+          />
         </Container>
       </section>
       <SectionTransition from="paper" to="white" />
@@ -545,38 +575,31 @@ export default function HomePage() {
             </div>
 
             <div className="lg:col-span-8">
-              <dl data-reveal-stagger className="grid gap-3 sm:grid-cols-2">
-                {KINDS.filter((k) => k.kind !== "service")
-                  .slice(0, 6)
-                  .map((k) => (
-                  <div key={k.kind} className="rounded-xl border border-line bg-white p-5">
-                    <dt>
-                      <KindBadge kind={k.kind} />
-                    </dt>
-                    <dd className="mt-3 text-sm leading-relaxed text-ink-2">
-                      <span className="eyebrow mr-2 text-ink-3">Who decides</span>
-                      {k.decidedBy}
-                    </dd>
-                  </div>
+              <ul data-reveal-stagger className="grid gap-3.5 sm:grid-cols-2">
+                {hubHighlights.map((e) => (
+                  <li
+                    key={e.slug}
+                    className="card-lift group relative flex flex-col justify-between rounded-xl border border-line bg-white p-5 shadow-[var(--shadow-card)] transition-colors hover:border-ink/20"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-2">
+                        <KindBadge kind={e.kind} />
+                        <span className="font-mono text-[0.6875rem] tracking-[0.06em] text-ink-3">{e.jurisdiction}</span>
+                      </div>
+                      <h3 className="mt-3.5 font-display text-lg font-normal leading-snug text-ink group-hover:text-signal">
+                        <Link href={`/standards/${e.slug}`} className="after:absolute after:inset-0 after:rounded-xl">
+                          {e.name}
+                        </Link>
+                      </h3>
+                      <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-ink-3">{e.subject}</p>
+                    </div>
+                    <span className="mt-4 inline-flex items-center gap-1.5 border-t border-rule/70 pt-2.5 text-xs font-medium text-ink transition-colors group-hover:text-signal">
+                      View standard <ArrowIcon className="size-3 transition-transform duration-200 group-hover:translate-x-0.5" />
+                    </span>
+                  </li>
                 ))}
-              </dl>
+              </ul>
             </div>
-          </div>
-
-          <div className="mt-16 grid gap-6 lg:grid-cols-12">
-            <ul data-reveal-stagger className="grid gap-4 sm:grid-cols-2 lg:col-span-12 lg:grid-cols-3">
-              {hubHighlights.map((e) => (
-                <li key={e.slug} className="card-lift group relative rounded-xl border border-line bg-white p-6">
-                  <KindBadge kind={e.kind} />
-                  <h3 className="mt-4 font-display text-xl">
-                    <Link href={`/standards/${e.slug}`} className="after:absolute after:inset-0 after:rounded-xl">
-                      {e.name}
-                    </Link>
-                  </h3>
-                  <p className="mt-1 text-sm text-ink-3">{e.subject}</p>
-                </li>
-              ))}
-            </ul>
           </div>
         </Container>
       </section>

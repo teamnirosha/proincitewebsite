@@ -1,19 +1,21 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Logo } from "@/components/brand/Logo";
 import { cx } from "@/components/ui/primitives";
 import type { BlogRecord } from "@/lib/blogs";
 import { BTN, EmptyState, Panel, StatusPill, fmtDate } from "./admin-ui";
 import { BlogsView } from "./BlogsView";
 import { EnquiriesView } from "./EnquiriesView";
-import type { AdminView, EnquiryRecord, EnquiryStatus } from "./types";
+import { UpdatesView } from "./UpdatesView";
+import type { AdminView, EnquiryRecord, EnquiryStatus, UpdateRecord } from "./types";
 
 export type { EnquiryRecord } from "./types";
 
 const TITLES: Record<AdminView, string> = {
   overview: "Overview",
+  updates: "Regulatory Updates & Radar",
   enquiries: "Enquiries",
   blogs: "Blogs & drafts",
 };
@@ -24,12 +26,14 @@ export function AdminDashboard({
   adminEmail,
   initialEnquiries,
   initialBlogs,
+  initialUpdates = [],
   introSupported = true,
   loadErrors = [],
 }: {
   adminEmail: string;
   initialEnquiries: EnquiryRecord[];
   initialBlogs: BlogRecord[];
+  initialUpdates?: UpdateRecord[];
   /** False until migration 0007 adds blogs.intro; the editor then disables the field. */
   introSupported?: boolean;
   /** Tables that failed to load server-side (shown as a banner, not silently empty). */
@@ -39,6 +43,7 @@ export function AdminDashboard({
   const [view, setView] = useState<AdminView>("overview");
   const [enquiries, setEnquiries] = useState(initialEnquiries);
   const [blogs, setBlogs] = useState(initialBlogs);
+  const [updates, setUpdates] = useState(initialUpdates);
   const [selectedEnquiry, setSelectedEnquiry] = useState<string | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
   const [enquiryFilter, setEnquiryFilter] = useState<"all" | EnquiryStatus>("all");
@@ -49,11 +54,25 @@ export function AdminDashboard({
   const mainRef = useRef<HTMLDivElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
 
+  const refreshUpdates = useCallback(async () => {
+    try {
+      const res = await fetch("/api/admin/updates");
+      if (res.ok) {
+        const data = await res.json();
+        if (data.updates) setUpdates(data.updates);
+      }
+    } catch {
+      // Ignored
+    }
+  }, []);
+
   const kpi = {
     total: enquiries.length,
     fresh: enquiries.filter((e) => e.status === "new").length,
     published: blogs.filter((b) => b.status === "published").length,
     drafts: blogs.filter((b) => b.status === "draft").length,
+    updateDrafts: updates.filter((u) => !u.published).length,
+    updatePublished: updates.filter((u) => u.published).length,
   };
 
   const notify = (kind: Toast["kind"], text: string) => setToast({ id: Date.now(), kind, text });
@@ -99,8 +118,9 @@ export function AdminDashboard({
 
   const nav: { id: AdminView; label: string; badge?: number; badgeLabel?: string; icon: ReactNode }[] = [
     { id: "overview", label: "Overview", icon: <IconGrid /> },
-    { id: "enquiries", label: "Enquiries", badge: kpi.fresh, badgeLabel: "new", icon: <IconInbox /> },
+    { id: "updates", label: "Regulatory updates", badge: kpi.updateDrafts, badgeLabel: "drafts", icon: <IconBell /> },
     { id: "blogs", label: "Blogs & drafts", badge: kpi.drafts, badgeLabel: "drafts", icon: <IconDoc /> },
+    { id: "enquiries", label: "Enquiries", badge: kpi.fresh, badgeLabel: "new", icon: <IconInbox /> },
   ];
 
   const sidebar = (
@@ -140,7 +160,7 @@ export function AdminDashboard({
           })}
           <li className="pt-3">
             <a
-              href="/insights"
+              href="/latest-updates"
               target="_blank"
               rel="noopener noreferrer"
               className="flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm text-mist transition-colors hover:bg-white/5 hover:text-paper"
@@ -236,9 +256,9 @@ export function AdminDashboard({
         {/* KPI strip */}
         <ul className="grid grid-cols-2 gap-3 xl:grid-cols-4">
           <Kpi label="Total enquiries" value={kpi.total} onClick={() => go("enquiries", { enquiryFilter: "all", enquiry: null })} />
-          <Kpi label="New / unreviewed" value={kpi.fresh} accent="signal" onClick={() => go("enquiries", { enquiryFilter: "new", enquiry: null })} />
+          <Kpi label="New enquiries" value={kpi.fresh} accent="signal" onClick={() => go("enquiries", { enquiryFilter: "new", enquiry: null })} />
+          <Kpi label="Update drafts to review" value={kpi.updateDrafts} accent={kpi.updateDrafts > 0 ? "signal" : undefined} onClick={() => go("updates")} />
           <Kpi label="Published blogs" value={kpi.published} accent="verdigris" onClick={() => go("blogs", { blogFilter: "published", edit: null })} />
-          <Kpi label="Saved drafts" value={kpi.drafts} onClick={() => go("blogs", { blogFilter: "draft", edit: null })} />
         </ul>
 
         {view === "overview" && (
@@ -327,6 +347,10 @@ export function AdminDashboard({
           />
         )}
 
+        {view === "updates" && (
+          <UpdatesView updates={updates} onRefresh={refreshUpdates} />
+        )}
+
         {view === "blogs" && (
           <BlogsView
             key={`blog-${blogFilter}`}
@@ -386,6 +410,14 @@ function Kpi({ label, value, accent, onClick }: { label: string; value: number; 
 }
 
 const ico = "size-[1.125rem]";
+function IconBell() {
+  return (
+    <svg viewBox="0 0 20 20" className={ico} aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5">
+      <path d="M10 2a6 6 0 00-6 6v3.586l-.707.707A1 1 0 004 14h12a1 1 0 00.707-1.707L16 11.586V8a6 6 0 00-6-6zM11.73 17a2 2 0 01-3.46 0" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 function IconGrid() {
   return (
     <svg viewBox="0 0 20 20" className={ico} aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5">

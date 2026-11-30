@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import { MediaSlot } from "@/components/art/MediaSlot";
 import { EditorialFigure } from "@/components/art/EditorialFigure";
 import { PillarGlyph } from "@/components/brand/PillarGlyph";
-import { CtaBand } from "@/components/home/CtaBand";
 import { PageHeader } from "@/components/layout/PageShell";
 import { ArrowIcon, ButtonLink, Container, Eyebrow, JsonLd, KindBadge } from "@/components/ui/primitives";
 import { getEntry } from "@/content/catalogue";
@@ -301,7 +300,6 @@ export default async function PillarPage({ params }: PageProps<"/services/[slug]
           ))}
         </ul>
       </Container>
-      <CtaBand idKey={pillar.slug} steps={copy.nextSteps} />
     </>
   );
 }

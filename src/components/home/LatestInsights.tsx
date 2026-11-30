@@ -54,13 +54,13 @@ export function LatestInsights() {
       <Container className="py-16 md:py-24">
         <div className="flex flex-wrap items-end justify-between gap-6" data-reveal>
           <div className="max-w-2xl">
-            <Eyebrow index="08">Latest insights</Eyebrow>
+            <Eyebrow index="08">From our blog</Eyebrow>
             <h2 id="latest-title" className="mt-6 font-display text-headline font-light">
               Recent writing on <em>standards and assurance.</em>
             </h2>
           </div>
-          <ButtonLink href="/insights" variant="secondary">
-            View all insights
+          <ButtonLink href="/blog" variant="secondary">
+            View all articles
           </ButtonLink>
         </div>
         <Suspense fallback={<Cards items={insightCards().slice(0, LIMIT)} />}>

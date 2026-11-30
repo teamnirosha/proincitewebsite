@@ -72,6 +72,13 @@
     -webkit-text-size-adjust: 100%;
     scroll-padding-top: 6rem;
   }
+  /* Phones: section headings rise ~28px as they reveal, so a jump aligned before the reveal
+     would end under the sticky header. Extra padding keeps the heading clear after it settles. */
+  @media (max-width: 767.98px) {
+    html {
+      scroll-padding-top: 7.75rem;
+    }
+  }
   body {
     background: var(--color-paper);
     color: var(--color-ink);
@@ -97,7 +104,8 @@
   }
   h1,
   h2,
-  h3 {
+  h3,
+  h4 {
     text-wrap: balance;
   }
   /*
@@ -108,17 +116,25 @@
    * Dark surfaces are marked with .on-ink.
    */
   h1 em,
-  h2 em {
+  h2 em,
+  h3 em,
+  h4 em,
+  .two-tone em {
     font-style: italic;
     font-weight: inherit;
     color: var(--color-signal);
   }
   .on-ink h1,
-  .on-ink h2 {
+  .on-ink h2,
+  .on-ink h3,
+  .on-ink h4 {
     color: var(--color-paper);
   }
   .on-ink h1 em,
-  .on-ink h2 em {
+  .on-ink h2 em,
+  .on-ink h3 em,
+  .on-ink h4 em,
+  .on-ink .two-tone em {
     color: var(--color-signal-on-ink);
   }
   p {
