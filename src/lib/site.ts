@@ -44,11 +44,11 @@ export const ALLOW_INDEXING = false;
 
 export const NAV = [
   { href: "/", label: "Home" },
+  { href: "/about", label: "About" },
   { href: "/services", label: "Services" },
   { href: "/standards", label: "Standards" },
-  { href: "/latest-updates", label: "Latest Updates" },
   { href: "/blog", label: "Blog" },
-  { href: "/about", label: "About" },
+  { href: "/latest-updates", label: "Latest Updates" },
 ] as const;
 
 /** Active-section test for navigation: "/" matches only the homepage. */

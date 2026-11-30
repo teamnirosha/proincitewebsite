@@ -98,7 +98,7 @@ export function SiteFooter() {
                   ))}
                   <li className="col-span-2 pt-1 md:col-span-1">
                     <Link className="link-underline text-xs font-medium text-signal-on-ink sm:text-sm" href="/standards">
-                      All subjects →
+                      All standards →
                     </Link>
                   </li>
                 </ul>
@@ -109,8 +109,8 @@ export function SiteFooter() {
                 <h2 className="eyebrow text-signal-on-ink">Company</h2>
                 <ul className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1.5 sm:grid-cols-3 md:mt-5 md:block md:space-y-3">
                   <li><Link className={linkClass} href="/about">About</Link></li>
-                  <li><Link className={linkClass} href="/latest-updates">Latest Updates</Link></li>
                   <li><Link className={linkClass} href="/blog">Blog</Link></li>
+                  <li><Link className={linkClass} href="/latest-updates">Latest Updates</Link></li>
                   <li><Link className={linkClass} href="/contact">Contact</Link></li>
                   <li><Link className={linkClass} href="/privacy">Privacy</Link></li>
                 </ul>
