@@ -169,7 +169,7 @@ export function BlogGrid({ items }: { items: BlogListItem[] }) {
   return (
     <div ref={root}>
       {categories.length > 1 && (
-        <div role="group" aria-label="Filter posts by category" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
+        <div role="group" aria-label="Filter posts by category" className="flex flex-wrap items-center gap-2 pb-2">
           {[null, ...categories].map((c) => {
             const on = active === c;
             const count = c ? items.filter((i) => i.category === c).length : items.length;
@@ -180,8 +180,8 @@ export function BlogGrid({ items }: { items: BlogListItem[] }) {
                 aria-pressed={on}
                 onClick={() => choose(c)}
                 className={cx(
-                  "inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full border px-4 text-sm transition-colors",
-                  on ? "border-ink bg-ink text-paper" : "border-line bg-white text-ink-2 hover:border-ink hover:text-ink",
+                  "inline-flex min-h-9 items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-all sm:min-h-10 sm:px-4 sm:text-sm",
+                  on ? "border-ink bg-ink text-paper shadow-sm" : "border-line bg-white text-ink-2 hover:border-ink hover:text-ink shadow-xs",
                 )}
               >
                 {c ?? "All posts"}

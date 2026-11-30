@@ -88,7 +88,7 @@ function StateCard({
 function BlogSkeleton() {
   return (
     <div aria-busy="true" aria-label="Loading posts">
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         {[0, 1, 2, 3].map((i) => (
           <span key={i} className="h-10 w-24 animate-pulse rounded-full bg-paper-3/70" />
         ))}
