@@ -121,11 +121,14 @@ export function SiteFooter() {
 
         {/* Bottom copyright bar */}
         <div className="relative border-t border-white/10">
-          <Container className="space-y-3 pt-5 pb-24 text-xs leading-relaxed text-mist-2 sm:space-y-4 sm:pb-6 sm:pt-6">
-            <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between sm:gap-2">
+          <Container className="pt-5 pb-24 text-xs leading-relaxed text-mist-2 sm:py-5">
+            <div className="flex flex-col items-center justify-center gap-1.5 text-center sm:flex-row sm:gap-4">
               <p>
                 © {SITE.copyrightYear} {SITE.name}. All rights reserved.
               </p>
+              <span className="hidden text-white/20 sm:inline" aria-hidden="true">
+                ·
+              </span>
               <p>
                 Designed and developed by :{" "}
                 <a
@@ -138,10 +141,6 @@ export function SiteFooter() {
                 </a>
               </p>
             </div>
-            <p className="border-t border-white/[0.06] pt-3 text-[0.6875rem] text-mist-2/70 sm:text-xs">
-              Standard names and marks belong to their respective owners. References to a standard or scheme describe subject
-              areas we work in and do not imply accreditation, endorsement or authorization by its owner.
-            </p>
           </Container>
         </div>
       </footer>
