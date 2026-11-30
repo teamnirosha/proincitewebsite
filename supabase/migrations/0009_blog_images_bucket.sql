@@ -26,7 +26,10 @@ create policy "Admins can upload blog images"
   to authenticated
   with check (
     bucket_id = 'blog-images'
-    and exists (select 1 from public.admin_users where user_id = auth.uid())
+    and (
+      exists (select 1 from public.admin_users where id = auth.uid())
+      or (select coalesce(lower(auth.jwt() ->> 'email') = 'admin@proincite.com', false))
+    )
   );
 
 drop policy if exists "Admins can update blog images" on storage.objects;
@@ -35,7 +38,10 @@ create policy "Admins can update blog images"
   to authenticated
   using (
     bucket_id = 'blog-images'
-    and exists (select 1 from public.admin_users where user_id = auth.uid())
+    and (
+      exists (select 1 from public.admin_users where id = auth.uid())
+      or (select coalesce(lower(auth.jwt() ->> 'email') = 'admin@proincite.com', false))
+    )
   );
 
 drop policy if exists "Admins can delete blog images" on storage.objects;
@@ -44,5 +50,8 @@ create policy "Admins can delete blog images"
   to authenticated
   using (
     bucket_id = 'blog-images'
-    and exists (select 1 from public.admin_users where user_id = auth.uid())
+    and (
+      exists (select 1 from public.admin_users where id = auth.uid())
+      or (select coalesce(lower(auth.jwt() ->> 'email') = 'admin@proincite.com', false))
+    )
   );

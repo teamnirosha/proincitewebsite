@@ -27,7 +27,7 @@ export default function ContactPage() {
         title={<>Tell us what you have been <em>asked to prove.</em></>}
         lede="Share a little context and we will come back with a view on scope, sequence and the right next step."
       />
-      <Container className="grid gap-14 py-14 md:py-20 lg:grid-cols-12">
+      <Container className="grid gap-10 pt-3 pb-14 md:gap-14 md:pt-5 md:pb-20 lg:grid-cols-12">
         <div className="lg:col-span-7" data-reveal>
           <div className="rounded-3xl border border-line bg-white p-6 shadow-[var(--shadow-card)] sm:p-10">
             <EnquiryForm />
