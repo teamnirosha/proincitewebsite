@@ -9,6 +9,14 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   }
 
   const { id } = await params;
+  if (id.startsWith("seed-")) {
+    return NextResponse.json(
+      {
+        error: "This is a static demo advisory. Run supabase/migrations/0011_latest_updates_table.sql in Supabase SQL Editor to manage live database updates.",
+      },
+      { status: 400 },
+    );
+  }
   let body: Record<string, unknown>;
   try {
     body = (await request.json()) as Record<string, unknown>;
@@ -60,6 +68,14 @@ export async function DELETE(_request: Request, { params }: { params: Promise<{ 
   }
 
   const { id } = await params;
+  if (id.startsWith("seed-")) {
+    return NextResponse.json(
+      {
+        error: "This is a static demo advisory. Run supabase/migrations/0011_latest_updates_table.sql in Supabase SQL Editor to manage live database updates.",
+      },
+      { status: 400 },
+    );
+  }
 
   try {
     const { error } = await session.client.from("latest_updates").delete().eq("id", id);

@@ -96,7 +96,15 @@ export async function POST(request: Request) {
       .single();
 
     if (error) {
-      return NextResponse.json({ error: error.message }, { status: 500 });
+      const missingTable = /relation.*latest_updates.*does not exist/i.test(error.message);
+      return NextResponse.json(
+        {
+          error: missingTable
+            ? "Table 'latest_updates' does not exist yet. Run supabase/migrations/0011_latest_updates_table.sql in Supabase SQL Editor."
+            : error.message,
+        },
+        { status: missingTable ? 400 : 500 },
+      );
     }
 
     revalidatePath("/latest-updates");
