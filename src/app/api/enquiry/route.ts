@@ -1,59 +1,116 @@
 import { NextResponse } from "next/server";
-import { validateEnquiry, type EnquiryInput } from "@/lib/enquiry";
-import { getSupabaseClient } from "@/lib/supabase";
+import {
+  MAX_BODY_BYTES,
+  enquiryFromBody,
+  enquiryRow,
+  normalizeSourcePage,
+  normalizeSubmissionId,
+  validateEnquiry,
+} from "@/lib/enquiry";
+import { clientKey, enquiryLimiter, enquiryRequestLimiter } from "@/lib/rate-limit";
+import { getSupabaseIntakeClient } from "@/lib/supabase";
 
-export async function POST(request: Request) {
-  let body: Partial<EnquiryInput>;
+const json = (body: unknown, status: number, headers?: HeadersInit) => NextResponse.json(body, { status, headers });
+
+/** Columns added by migration 0008; omitted on retry if that migration is not applied yet. */
+const META_COLUMNS = /source_page|submission_id/i;
+const isMissingMetaColumn = (e: { code?: string; message?: string } | null) =>
+  !!e && (e.code === "PGRST204" || e.code === "42703") && META_COLUMNS.test(e.message ?? "");
+
+/** Same-site path from the Referer header, used when the client did not send one. */
+function refererPath(request: Request): string | null {
+  const ref = request.headers.get("referer");
+  if (!ref) return null;
   try {
-    body = (await request.json()) as Partial<EnquiryInput>;
+    const u = new URL(ref);
+    return u.host === new URL(request.url).host ? normalizeSourcePage(u.pathname) : null;
   } catch {
-    return NextResponse.json({ error: "Invalid request payload." }, { status: 400 });
+    return null;
   }
+}
 
-  const input: EnquiryInput = {
-    name: typeof body.name === "string" ? body.name : "",
-    email: typeof body.email === "string" ? body.email : "",
-    organization: typeof body.organization === "string" ? body.organization : "",
-    role: typeof body.role === "string" ? body.role : "",
-    country: typeof body.country === "string" ? body.country : "",
-    interests: Array.isArray(body.interests) ? body.interests.filter((x): x is string => typeof x === "string") : [],
-    timeline: typeof body.timeline === "string" ? body.timeline : "",
-    message: typeof body.message === "string" ? body.message : "",
-    consent: body.consent === true,
-    website: typeof body.website === "string" ? body.website : "",
-  };
-
-  const errors = validateEnquiry(input);
-  if (Object.keys(errors).length > 0) {
-    return NextResponse.json({ error: "Validation failed.", errors }, { status: 400 });
+/**
+ * Public enquiry intake. Responds 201 only after Supabase confirms the insert,
+ * so the form never shows success for an unsaved enquiry. Retries of the same
+ * submission (same submission_id) are recognized and not stored twice.
+ */
+export async function POST(request: Request) {
+  try {
+    return await handle(request);
+  } catch (err) {
+    // Never answer with an HTML error page: the form needs JSON to show a retryable message.
+    console.error("[enquiry] unexpected error", err);
+    return json({ error: SAVE_FAILED }, 500);
   }
+}
 
-  const supabase = getSupabaseClient();
-  if (!supabase) {
-    return NextResponse.json(
-      { error: "Enquiry service is not configured yet." },
-      { status: 503 },
-    );
-  }
-
-  const { error } = await supabase.from("enquiries").insert({
-    name: input.name.trim(),
-    email: input.email.trim(),
-    organization: input.organization.trim(),
-    role: input.role.trim() || null,
-    country: input.country,
-    interests: input.interests,
-    timeline: input.timeline || null,
-    message: input.message.trim(),
-    consent: input.consent,
+const SAVE_FAILED = "We could not save your enquiry. Please try again, or call or message us on WhatsApp.";
+const tooMany = (retryAfterSec: number) =>
+  json({ error: "Too many enquiries from this connection. Please wait a few minutes and try again." }, 429, {
+    "Retry-After": String(retryAfterSec),
   });
 
-  if (error) {
-    return NextResponse.json(
-      { error: "Could not save your enquiry right now. Please try again later." },
-      { status: 500 },
-    );
+async function handle(request: Request) {
+  const key = clientKey(request.headers);
+  // Loose cap on every request (valid or not) against scripted flooding.
+  const flood = enquiryRequestLimiter.check(key);
+  if (!flood.allowed) return tooMany(flood.retryAfterSec);
+
+  const raw = await request.text().catch(() => "");
+  if (new TextEncoder().encode(raw).length > MAX_BODY_BYTES) {
+    return json({ error: "This enquiry is too long to send." }, 413);
   }
 
-  return NextResponse.json({ ok: true }, { status: 201 });
+  let body: Record<string, unknown>;
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("not an object");
+    body = parsed as Record<string, unknown>;
+  } catch {
+    return json({ error: "Invalid request payload." }, 400);
+  }
+
+  const input = enquiryFromBody(body);
+  const errors = validateEnquiry(input);
+  if (Object.keys(errors).length > 0) {
+    // The honeypot error is generic on purpose: it tells a bot nothing useful.
+    if (errors.website) return json({ error: "We could not accept this submission." }, 400);
+    return json({ error: "Please correct the highlighted fields.", errors }, 400);
+  }
+
+  // Tight cap on saved enquiries. Checked here but counted only after a confirmed save,
+  // so validation errors and server failures never lock a visitor out of retrying.
+  const saves = enquiryLimiter.peek(key);
+  if (!saves.allowed) return tooMany(saves.retryAfterSec);
+
+  const intake = getSupabaseIntakeClient();
+  if (!intake) {
+    return json({ error: "Enquiries cannot be received right now. Please call or message us on WhatsApp instead." }, 503);
+  }
+
+  const row: Record<string, unknown> = enquiryRow(input, {
+    sourcePage: normalizeSourcePage(body.source_page) ?? refererPath(request),
+    submissionId: normalizeSubmissionId(body.submission_id),
+  });
+
+  // Minimal return: the anonymous role may insert but never read enquiries.
+  let { error } = await intake.client.from("enquiries").insert(row);
+  if (isMissingMetaColumn(error)) {
+    delete row.source_page;
+    delete row.submission_id;
+    ({ error } = await intake.client.from("enquiries").insert(row));
+  }
+
+  if (error?.code === "23505") {
+    // Unique submission_id: this exact submission was already stored by an earlier attempt.
+    return json({ ok: true, duplicate: true }, 200);
+  }
+  if (error) {
+    // Code and message only; never the submitted personal data.
+    console.error("[enquiry] insert failed", { code: error.code, message: error.message });
+    return json({ error: SAVE_FAILED }, 500);
+  }
+
+  enquiryLimiter.record(key);
+  return json({ ok: true }, 201);
 }

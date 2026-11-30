@@ -2,6 +2,7 @@
  * Pure helpers shared by server pages and the client insights explorer.
  * Kept separate from ./blogs so client bundles never pull in the Supabase SDK.
  */
+import { firstBlogImage } from "./blog-markdown";
 import type { BlogRecord } from "./blogs";
 
 /** A single shape for listing static field guides and Supabase posts together. */
@@ -15,7 +16,12 @@ export interface InsightCard {
   date: string;
   dateLabel: "Published" | "Reviewed";
   source: "blog" | "guide";
+  /** Canonical URL: /blog/<slug> for Supabase posts, /insights/<slug> for field guides. */
+  href: string;
 }
+
+/** Canonical path of a Supabase post. */
+export const blogPath = (slug: string) => `/blog/${slug}`;
 
 export function blogToCard(b: BlogRecord): InsightCard {
   return {
@@ -27,6 +33,7 @@ export function blogToCard(b: BlogRecord): InsightCard {
     date: (b.published_at ?? b.updated_at).slice(0, 10),
     dateLabel: "Published",
     source: "blog",
+    href: blogPath(b.slug),
   };
 }
 
@@ -45,4 +52,31 @@ export function formatInsightDate(iso: string) {
     year: "numeric",
     timeZone: "UTC",
   });
+}
+
+/** Serializable card data for the public blog listing (client component props). */
+export interface BlogListItem {
+  slug: string;
+  href: string;
+  title: string;
+  dek: string;
+  category: string;
+  readingMinutes: number;
+  /** ISO date (YYYY-MM-DD) the post was published. */
+  date: string;
+  /** First image in the post body, when it has one. */
+  image: { src: string; alt: string } | null;
+}
+
+export function blogToListItem(b: BlogRecord): BlogListItem {
+  return {
+    slug: b.slug,
+    href: blogPath(b.slug),
+    title: b.title,
+    dek: b.dek,
+    category: b.category,
+    readingMinutes: b.reading_minutes,
+    date: (b.published_at ?? b.created_at).slice(0, 10),
+    image: firstBlogImage(b.body_md),
+  };
 }

@@ -1,7 +1,8 @@
 import { EnquiryForm } from "@/components/contact/EnquiryForm";
 import { PageHeader } from "@/components/layout/PageShell";
-import { Container, Notice } from "@/components/ui/primitives";
+import { Container } from "@/components/ui/primitives";
 import { pageMetadata } from "@/lib/seo";
+import { CONTACT } from "@/lib/site";
 
 export const metadata = pageMetadata({
   title: "Contact Proincite: Start a Scoping Conversation",
@@ -28,16 +29,33 @@ export default function ContactPage() {
       />
       <Container className="grid gap-14 py-14 md:py-20 lg:grid-cols-12">
         <div className="lg:col-span-7" data-reveal>
-          <Notice title="Preview form">
-            Enquiry handling is not yet connected. You can complete and check the form, but it will not be sent. Direct
-            contact details will be published here once confirmed.
-          </Notice>
-          <div className="mt-8 rounded-3xl border border-line bg-white p-6 shadow-[var(--shadow-card)] sm:p-10">
+          <div className="rounded-3xl border border-line bg-white p-6 shadow-[var(--shadow-card)] sm:p-10">
             <EnquiryForm />
           </div>
         </div>
         <aside className="lg:col-span-4 lg:col-start-9" data-reveal>
           <div className="lg:sticky lg:top-28">
+            <section aria-labelledby="direct-contact" className="mb-10 rounded-2xl border border-line bg-white p-6 shadow-[var(--shadow-card)]">
+              <h2 id="direct-contact" className="eyebrow text-ink">
+                Prefer to talk?
+              </h2>
+              <p className="mt-3 text-sm leading-relaxed text-ink-2">Call us or send a WhatsApp message.</p>
+              <a
+                href={CONTACT.telHref}
+                className="mt-4 block font-display text-2xl text-ink transition-colors hover:text-signal"
+                aria-label={`Call Proincite on ${CONTACT.phoneDisplay}`}
+              >
+                {CONTACT.phoneDisplay}
+              </a>
+              <a
+                href={CONTACT.whatsappHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full border border-ink px-5 text-sm font-medium text-ink transition-colors hover:bg-ink hover:text-paper"
+              >
+                Chat on WhatsApp<span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            </section>
             <h2 className="eyebrow text-ink">What happens next</h2>
             <ol className="mt-4 divide-y divide-rule border-y border-rule">
               {STEPS.map(([t, b], i) => (

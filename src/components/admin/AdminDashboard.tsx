@@ -24,11 +24,14 @@ export function AdminDashboard({
   adminEmail,
   initialEnquiries,
   initialBlogs,
+  introSupported = true,
   loadErrors = [],
 }: {
   adminEmail: string;
   initialEnquiries: EnquiryRecord[];
   initialBlogs: BlogRecord[];
+  /** False until migration 0007 adds blogs.intro; the editor then disables the field. */
+  introSupported?: boolean;
   /** Tables that failed to load server-side (shown as a banner, not silently empty). */
   loadErrors?: string[];
 }) {
@@ -332,6 +335,7 @@ export function AdminDashboard({
             editing={editing}
             setEditing={setEditing}
             initialFilter={blogFilter}
+            introSupported={introSupported}
             notify={notify}
           />
         )}

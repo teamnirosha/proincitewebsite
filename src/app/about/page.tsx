@@ -1,7 +1,7 @@
 import { EditorialFigure } from "@/components/art/EditorialFigure";
 import { PageHeader } from "@/components/layout/PageShell";
 import { Faq } from "@/components/ui/Faq";
-import { ButtonLink, Container, Eyebrow, JsonLd, Notice } from "@/components/ui/primitives";
+import { ButtonLink, Container, Eyebrow, JsonLd } from "@/components/ui/primitives";
 import { ABOUT_FAQ } from "@/content/faq";
 import { faqJsonLd, pageMetadata } from "@/lib/seo";
 
@@ -81,11 +81,6 @@ export default function AboutPage() {
               locations, team credentials, client stories and any accreditations or partner authorizations will appear here as
               each is confirmed.
             </p>
-            <Notice title="Forthcoming">
-              Leadership and team biographies · Registered entity and office details · Verified professional credentials ·
-              Scheme-specific accreditation or partner status, where applicable · Client case studies, published only with
-              written permission.
-            </Notice>
           </div>
           <div className="lg:col-span-5">
             <EditorialFigure slot="editorialStair" aspect="aspect-[4/3]" className="self-start" />

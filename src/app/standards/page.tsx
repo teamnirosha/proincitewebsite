@@ -1,7 +1,6 @@
 import { CatalogueExplorer } from "@/components/hub/CatalogueExplorer";
 import { PageHeader } from "@/components/layout/PageShell";
-import { Container, Eyebrow, KindBadge, Notice } from "@/components/ui/primitives";
-import { CATALOGUE } from "@/content/catalogue";
+import { Container, Eyebrow, KindBadge } from "@/components/ui/primitives";
 import { KINDS } from "@/content/taxonomy";
 import { pageMetadata } from "@/lib/seo";
 
@@ -13,7 +12,6 @@ export const metadata = pageMetadata({
 });
 
 export default function StandardsPage() {
-  const reviewed = CATALOGUE.filter((e) => e.status === "reviewed").length;
   return (
     <>
       <PageHeader
@@ -25,16 +23,7 @@ export default function StandardsPage() {
       />
 
       <Container className="pt-6 pb-14 md:pt-8 md:pb-16">
-        <div data-reveal>
-        <Notice title="Catalogue status">
-          This is a starter catalogue of {CATALOGUE.length} standards &amp; frameworks. Entries marked <em>starter</em> provide classification
-          and orientation only; detailed, source-referenced guidance is forthcoming. {reviewed} entries have been checked
-          against official sources, listed on each page with review dates.
-        </Notice>
-        </div>
-        <div className="mt-6">
-          <CatalogueExplorer />
-        </div>
+        <CatalogueExplorer />
       </Container>
 
       <section aria-labelledby="legend" className="relative overflow-hidden border-t border-line">

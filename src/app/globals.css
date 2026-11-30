@@ -312,6 +312,8 @@
   }
   .prose-editorial ul { list-style: disc; }
   .prose-editorial ol { list-style: decimal; }
+  /* A sub-heading straight after a section heading sits closer, so the pair reads as one unit. */
+  .prose-editorial h2 + h3 { margin-top: 0.9em; }
   .prose-editorial li { margin-top: 0.45em; padding-left: 0.25em; }
   .prose-editorial li::marker { color: var(--color-signal); }
   .prose-editorial > section:first-child p:first-of-type::first-letter {

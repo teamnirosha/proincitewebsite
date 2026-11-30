@@ -1,9 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
+import { BlogIntro } from "@/components/blog/BlogIntro";
 import { BlogBody } from "@/components/insights/BlogBody";
 import { cx } from "@/components/ui/primitives";
-import { estimateReadingMinutes, parseBlogMarkdown } from "@/lib/blog-markdown";
+import { estimateReadingMinutes, firstBlogImage, parseBlogMarkdown } from "@/lib/blog-markdown";
 import type { BlogRecord } from "@/lib/blogs";
 import { BTN, ConfirmButton, EmptyState, Panel, SearchInput, Segmented, StatusPill, adminFetch, fmtDate } from "./admin-ui";
 
@@ -27,6 +28,7 @@ interface Draft {
   category: string;
   readingMinutes: number;
   dek: string;
+  intro: string;
   bodyMd: string;
 }
 
@@ -39,6 +41,7 @@ const EMPTY: Draft = {
   category: "Field guide",
   readingMinutes: 4,
   dek: "",
+  intro: "",
   bodyMd: "## First section\n\nWrite a paragraph here.\n\n- A bullet point\n- Another bullet point\n\n> **Takeaway:** one sentence readers should remember.",
 };
 
@@ -51,6 +54,7 @@ const fromRecord = (b: BlogRecord): Draft => ({
   category: b.category,
   readingMinutes: b.reading_minutes,
   dek: b.dek,
+  intro: b.intro ?? "",
   bodyMd: b.body_md,
 });
 
@@ -62,6 +66,7 @@ export function BlogsView({
   editing,
   setEditing,
   initialFilter,
+  introSupported = true,
   notify,
 }: {
   blogs: BlogRecord[];
@@ -70,6 +75,7 @@ export function BlogsView({
   editing: string | null;
   setEditing: (v: string | null) => void;
   initialFilter: Filter;
+  introSupported?: boolean;
   notify: (kind: "ok" | "error", text: string) => void;
 }) {
   const [filter, setFilter] = useState<Filter>(initialFilter);
@@ -122,6 +128,7 @@ export function BlogsView({
         key={editing}
         initial={record ? fromRecord(record) : EMPTY}
         categories={categories}
+        introSupported={introSupported}
         onCancel={() => setEditing(null)}
         onSaved={(saved, message) => {
           replace(saved);
@@ -188,7 +195,7 @@ export function BlogsView({
                   >
                     {b.title}
                   </button>
-                  <p className="truncate font-mono text-[0.6875rem] text-ink-3">/insights/{b.slug}</p>
+                  <p className="truncate font-mono text-[0.6875rem] text-ink-3">/blog/{b.slug}</p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   <button type="button" onClick={() => setEditing(b.id)} className={BTN.secondary}>
@@ -198,7 +205,7 @@ export function BlogsView({
                     {b.status === "published" ? "Unpublish" : "Publish"}
                   </button>
                   {b.status === "published" && (
-                    <a href={`/insights/${b.slug}`} target="_blank" rel="noopener noreferrer" className={BTN.ghost}>
+                    <a href={`/blog/${b.slug}`} target="_blank" rel="noopener noreferrer" className={BTN.ghost}>
                       View ↗<span className="sr-only"> (opens in a new tab)</span>
                     </a>
                   )}
@@ -225,12 +232,14 @@ function Counter({ value, min, max }: { value: number; min: number; max: number 
 function Editor({
   initial,
   categories,
+  introSupported,
   onCancel,
   onSaved,
   onError,
 }: {
   initial: Draft;
   categories: string[];
+  introSupported: boolean;
   onCancel: () => void;
   onSaved: (b: BlogRecord, message: string) => void;
   onError: (m: string) => void;
@@ -238,10 +247,51 @@ function Editor({
   const [d, setD] = useState<Draft>(initial);
   const [tab, setTab] = useState<"write" | "preview">("write");
   const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const fileInput = useRef<HTMLInputElement>(null);
+  const bodyInput = useRef<HTMLTextAreaElement>(null);
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setD((p) => ({ ...p, [k]: v }));
   const sections = useMemo(() => parseBlogMarkdown(d.bodyMd), [d.bodyMd]);
+  const coverImage = useMemo(() => firstBlogImage(d.bodyMd), [d.bodyMd]);
   const isLive = d.id !== null && initial.status === "published";
   const missing = !d.title.trim() || !d.dek.trim() || !d.bodyMd.trim() || !SLUG_RE.test(d.slug);
+
+  const uploadImage = async (file: File) => {
+    setUploading(true);
+    try {
+      const form = new FormData();
+      form.append("file", file);
+      if (d.slug) form.append("slug", d.slug);
+      const res = await fetch("/api/admin/upload", { method: "POST", body: form });
+      const data = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
+      if (!res.ok || !data.url) {
+        onError(data.error ?? "Could not upload image.");
+        return;
+      }
+      const alt = file.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ").trim() || d.title.trim() || "Article image";
+      const snippet = `![${alt}](${data.url})`;
+      const el = bodyInput.current;
+      setD((p) => {
+        if (!coverImage) {
+          // No featured image yet: place at top so it becomes the cover image on /blog cards.
+          return { ...p, bodyMd: p.bodyMd.trim() ? `${snippet}\n\n${p.bodyMd}` : snippet };
+        }
+        if (el && typeof el.selectionStart === "number") {
+          const start = el.selectionStart;
+          const end = el.selectionEnd ?? start;
+          const before = p.bodyMd.slice(0, start);
+          const after = p.bodyMd.slice(end);
+          const padBefore = before && !before.endsWith("\n\n") ? (before.endsWith("\n") ? "\n" : "\n\n") : "";
+          const padAfter = after && !after.startsWith("\n\n") ? (after.startsWith("\n") ? "\n" : "\n\n") : "";
+          return { ...p, bodyMd: `${before}${padBefore}${snippet}${padAfter}${after}` };
+        }
+        return { ...p, bodyMd: p.bodyMd.trim() ? `${p.bodyMd}\n\n${snippet}` : snippet };
+      });
+    } finally {
+      setUploading(false);
+      if (fileInput.current) fileInput.current.value = "";
+    }
+  };
 
   const save = async (status: "draft" | "published") => {
     if (missing) return onError("Title, a valid URL slug, summary and content are all required.");
@@ -252,6 +302,8 @@ function Editor({
       category: d.category.trim() || "Field guide",
       reading_minutes: d.readingMinutes,
       dek: d.dek,
+      // Sent only when the column exists (migration 0007), so saving keeps working before it is applied.
+      ...(introSupported ? { intro: d.intro } : {}),
       body_md: d.bodyMd,
       status,
     };
@@ -321,16 +373,74 @@ function Editor({
               <textarea id="post-dek" required rows={2} value={d.dek} onChange={(e) => set("dek", e.target.value)} className={cx(FIELD, "py-2.5")} />
             </div>
             <div>
-              <label htmlFor="post-body" className="text-xs font-medium text-ink">
-                Article
-              </label>
-              <p id="post-body-help" className="mt-0.5 text-xs text-ink-3">
-                <code className="font-mono">## Heading</code> starts a section · <code className="font-mono">### Sub-heading</code> ·{" "}
-                <code className="font-mono">- item</code> or <code className="font-mono">1. item</code> for lists ·{" "}
-                <code className="font-mono">&gt; text</code> for a takeaway · <code className="font-mono">**bold**</code> · blank line between
-                paragraphs
+              <div className="flex items-baseline justify-between gap-3">
+                <label htmlFor="post-intro" className="text-xs font-medium text-ink">
+                  Introduction <span className="font-normal text-ink-3">(optional, shown above the article)</span>
+                </label>
+                {introSupported && <span className="font-mono text-[0.6875rem] text-ink-3">{d.intro.length} / 700</span>}
+              </div>
+              <p id="post-intro-help" className="mt-0.5 text-xs text-ink-3">
+                {introSupported
+                  ? "Two or three sentences on what the article covers and who it is for. Don't repeat the title, summary or first paragraph."
+                  : "Unavailable until migration supabase/migrations/0007_blog_intro.sql is applied in Supabase."}
               </p>
               <textarea
+                id="post-intro"
+                rows={3}
+                maxLength={700}
+                disabled={!introSupported}
+                aria-describedby="post-intro-help"
+                value={d.intro}
+                onChange={(e) => set("intro", e.target.value)}
+                className={cx(FIELD, "py-2.5 disabled:cursor-not-allowed disabled:bg-paper-2")}
+              />
+            </div>
+            <div>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <label htmlFor="post-body" className="text-xs font-medium text-ink">
+                  Article
+                </label>
+                <div className="flex items-center gap-2">
+                  <input
+                    ref={fileInput}
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp,image/avif,image/gif"
+                    className="sr-only"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) void uploadImage(file);
+                    }}
+                  />
+                  <button
+                    type="button"
+                    disabled={uploading}
+                    onClick={() => fileInput.current?.click()}
+                    className={BTN.secondary}
+                  >
+                    {uploading ? "Uploading…" : "Upload image"}
+                  </button>
+                </div>
+              </div>
+              {coverImage && (
+                <div className="mt-2 flex items-center gap-3 rounded-xl border border-line bg-paper-2/60 p-2.5">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={coverImage.src} alt={coverImage.alt} className="h-12 w-20 shrink-0 rounded-lg object-cover" />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-xs font-medium text-ink">Featured cover image</p>
+                    <p className="truncate font-mono text-[0.6875rem] text-ink-3">{coverImage.src}</p>
+                  </div>
+                </div>
+              )}
+              <p id="post-body-help" className="mt-1.5 text-xs text-ink-3">
+                <code className="font-mono">## Heading</code> starts a section · <code className="font-mono">### Sub-heading</code> ·{" "}
+                <code className="font-mono">- item</code> or <code className="font-mono">1. item</code> for lists ·{" "}
+                <code className="font-mono">| Col 1 | Col 2 |</code> for tables ·{" "}
+                <code className="font-mono">&gt; text</code> for a takeaway · <code className="font-mono">**bold**</code> ·{" "}
+                <code className="font-mono">![Alt text](https://…)</code> on its own line for an image (the first one is the featured
+                image) · blank line between paragraphs
+              </p>
+              <textarea
+                ref={bodyInput}
                 id="post-body"
                 required
                 aria-describedby="post-body-help"
@@ -348,6 +458,9 @@ function Editor({
             </p>
             <h1 className="mt-3 font-display text-headline font-light text-ink">{d.title || "Untitled post"}</h1>
             <p className="mt-4 max-w-[60ch] text-lg leading-relaxed text-ink-2">{d.dek}</p>
+            <div className="mt-8 max-w-[68ch]">
+              <BlogIntro text={d.intro} />
+            </div>
             <div className="prose-editorial mt-6 max-w-[68ch] border-t border-line pt-2">
               {sections.length ? <BlogBody sections={sections} reveal={false} /> : <p>Nothing to preview yet.</p>}
             </div>
@@ -387,7 +500,7 @@ function Editor({
               </button>
             </div>
             <p className="text-xs leading-relaxed text-ink-3">
-              Published posts appear on /insights and the homepage at once. Drafts stay private to this dashboard.
+              Published posts appear on /blog, /insights and the homepage at once. Drafts stay private to this dashboard.
             </p>
           </div>
         </Panel>
@@ -399,7 +512,7 @@ function Editor({
                 URL slug
               </label>
               <div className="mt-1.5 flex items-center rounded-lg border border-line bg-paper text-sm focus-within:border-ink">
-                <span className="pl-3 font-mono text-xs text-ink-3">/insights/</span>
+                <span className="pl-3 font-mono text-xs text-ink-3">/blog/</span>
                 <input
                   id="post-slug"
                   required

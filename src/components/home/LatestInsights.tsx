@@ -19,7 +19,7 @@ function Cards({ items }: { items: InsightCard[] }) {
               <span className="text-signal">{item.category}</span> · {item.readingMinutes} min read
             </p>
             <h3 className="mt-4 font-display text-[1.4375rem] leading-snug text-ink">
-              <Link href={`/insights/${item.slug}`} className="after:absolute after:inset-0 after:rounded-2xl">
+              <Link href={item.href} className="after:absolute after:inset-0 after:rounded-2xl">
                 {twoTone(item.title)}
               </Link>
             </h3>

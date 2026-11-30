@@ -22,6 +22,7 @@ const USES: Record<string, string> = {
   headerServices: "Services page header",
   headerStandards: "Knowledge hub headers",
   headerInsights: "Insights headers",
+  headerBlog: "Blog page header",
   headerAbout: "About page header",
   headerContact: "Contact page header",
   editorialFacade: "Services — delivery model",

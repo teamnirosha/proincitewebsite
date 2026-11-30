@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
+import { WhatsAppBubble } from "./WhatsAppBubble";
 
 export function SiteChrome({
   header,
@@ -26,6 +27,7 @@ export function SiteChrome({
         {children}
       </main>
       {footer}
+      <WhatsAppBubble />
     </>
   );
 }

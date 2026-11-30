@@ -48,17 +48,17 @@ export function SiteHeader() {
           </Link>
 
           <nav aria-label="Primary" className="hidden lg:block">
-            <ul className="flex items-center gap-3 xl:gap-5">
+            <ul className="flex items-center gap-1 xl:gap-3">
               {NAV.map((item) => (
                 <li key={item.href}>
                   <NavLink
                     href={item.href}
-                    className="group relative inline-flex rounded-full px-3.5 py-2 text-[0.9375rem] tracking-[0.01em] text-mist transition-[color,background-color] duration-300 hover:bg-white/[0.06] hover:text-paper aria-[current=page]:bg-white/[0.08] aria-[current=page]:text-paper"
+                    className="group relative inline-flex rounded-full px-3 py-2 text-[0.9375rem] xl:px-3.5 tracking-[0.01em] text-mist transition-[color,background-color] duration-300 hover:bg-white/[0.06] hover:text-paper aria-[current=page]:bg-white/[0.08] aria-[current=page]:text-paper"
                   >
                     {item.label}
                     <span
                       aria-hidden="true"
-                      className="absolute inset-x-3.5 bottom-1 h-px origin-left scale-x-0 bg-signal-on-ink transition-transform duration-500 ease-[var(--ease-out-quint)] group-hover:scale-x-100 group-aria-[current=page]:scale-x-100"
+                      className="absolute inset-x-3 bottom-1 h-px xl:inset-x-3.5 origin-left scale-x-0 bg-signal-on-ink transition-transform duration-500 ease-[var(--ease-out-quint)] group-hover:scale-x-100 group-aria-[current=page]:scale-x-100"
                     />
                   </NavLink>
                 </li>

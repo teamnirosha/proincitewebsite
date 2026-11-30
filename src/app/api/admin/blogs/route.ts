@@ -1,6 +1,16 @@
 import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 import { getAdminSession } from "@/lib/admin-auth";
+import {
+  BLOG_COLUMNS,
+  BLOG_COLUMNS_LEGACY,
+  INTRO_MIGRATION_MESSAGE,
+  isMissingIntroColumn,
+  normalizeBlog,
+  parseIntroInput,
+  selectAdminBlogs,
+  type BlogRecord,
+} from "@/lib/blogs";
 
 const SLUG_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
@@ -10,16 +20,12 @@ export async function GET() {
     return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
   }
 
-  const { data, error } = await session.client
-    .from("blogs")
-    .select("id, slug, title, dek, category, body_md, reading_minutes, status, published_at, created_at, updated_at")
-    .order("updated_at", { ascending: false });
-
+  const { blogs, error, introSupported } = await selectAdminBlogs(session.client);
   if (error) {
     return NextResponse.json({ error: "Failed to load blogs." }, { status: 500 });
   }
 
-  return NextResponse.json({ blogs: data ?? [] }, { status: 200 });
+  return NextResponse.json({ blogs, introSupported }, { status: 200 });
 }
 
 export async function POST(request: Request) {
@@ -45,6 +51,10 @@ export async function POST(request: Request) {
       ? Math.round(body.reading_minutes)
       : 4;
   const status = body.status === "published" ? "published" : "draft";
+  const introInput = parseIntroInput(body.intro);
+  if (introInput.error) {
+    return NextResponse.json({ error: introInput.error }, { status: 400 });
+  }
 
   if (!title || !slug || !dek || !bodyMd) {
     return NextResponse.json({ error: "Title, slug, summary, and content are required." }, { status: 400 });
@@ -54,9 +64,7 @@ export async function POST(request: Request) {
   }
 
   const now = new Date().toISOString();
-  const { data, error } = await session.client
-    .from("blogs")
-    .insert({
+  const row: Record<string, unknown> = {
       title,
       slug,
       dek,
@@ -67,9 +75,18 @@ export async function POST(request: Request) {
       published_at: status === "published" ? now : null,
       updated_at: now,
       author_id: session.user.id,
-    })
-    .select("id, slug, title, dek, category, body_md, reading_minutes, status, published_at, created_at, updated_at")
-    .single();
+  };
+  if (introInput.intro !== undefined) row.intro = introInput.intro;
+  const insert = (values: Record<string, unknown>, columns: string) =>
+    session.client.from("blogs").insert(values).select(columns).single();
+
+  let { data, error } = await insert(row, BLOG_COLUMNS);
+  if (isMissingIntroColumn(error)) {
+    // Migration 0007 not applied: save without the intro unless the editor wrote one.
+    if (introInput.intro) return NextResponse.json({ error: INTRO_MIGRATION_MESSAGE }, { status: 409 });
+    delete row.intro;
+    ({ data, error } = await insert(row, BLOG_COLUMNS_LEGACY));
+  }
 
   if (error) {
     const duplicate = error.code === "23505";
@@ -79,8 +96,9 @@ export async function POST(request: Request) {
     );
   }
 
+  revalidatePath("/blog");
   revalidatePath("/insights");
   revalidatePath("/");
-  revalidatePath(`/insights/${slug}`);
-  return NextResponse.json({ blog: data }, { status: 201 });
+  revalidatePath(`/blog/${slug}`);
+  return NextResponse.json({ blog: normalizeBlog(data as unknown as BlogRecord) }, { status: 201 });
 }

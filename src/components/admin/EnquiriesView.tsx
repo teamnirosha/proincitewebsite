@@ -42,7 +42,7 @@ export function EnquiriesView({
     return enquiries.filter(
       (e) =>
         (filter === "all" || e.status === filter) &&
-        (!q || [e.name, e.organization, e.email].some((f) => f?.toLowerCase().includes(q))),
+        (!q || [e.name, e.organization, e.email, e.message, e.source_page].some((f) => f?.toLowerCase().includes(q))),
     );
   }, [enquiries, filter, query]);
 
@@ -79,7 +79,7 @@ export function EnquiriesView({
           label="Search enquiries"
           value={query}
           onChange={setQuery}
-          placeholder="Search name, organization or email"
+          placeholder="Search name, organization, email or message"
         />
         <Segmented<Filter>
           label="Filter by status"
@@ -122,6 +122,7 @@ export function EnquiriesView({
                       </span>
                       <span className="mt-0.5 block truncate text-xs text-ink-3">
                         {e.organization} · {e.email}
+                        {e.source_page ? ` · ${e.source_page}` : ""}
                       </span>
                       <span className="mt-1.5 line-clamp-1 block text-xs text-ink-2">{e.message}</span>
                     </span>
@@ -158,6 +159,8 @@ export function EnquiriesView({
                   ["Country", selected.country],
                   ["Timeline", selected.timeline || "Not given"],
                   ["Received", fmtDateTime(selected.created_at)],
+                  ["Source page", selected.source_page || "Not recorded"],
+                  ["Consent to respond", selected.consent ? "Given" : "Not given"],
                 ].map(([k, v]) => (
                   <div key={k} className="min-w-0">
                     <dt className="text-xs font-medium text-ink-3">{k}</dt>

@@ -128,5 +128,6 @@ export function insightCards(): InsightCard[] {
     date: i.reviewed,
     dateLabel: "Reviewed",
     source: "guide",
+    href: `/insights/${i.slug}`,
   }));
 }

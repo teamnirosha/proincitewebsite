@@ -10,6 +10,9 @@ export interface EnquiryRecord {
   interests: string[];
   timeline: string | null;
   message: string;
+  consent: boolean;
+  /** Site path the form was sent from; null for older rows or before migration 0008. */
+  source_page: string | null;
   status: EnquiryStatus;
   created_at: string;
 }

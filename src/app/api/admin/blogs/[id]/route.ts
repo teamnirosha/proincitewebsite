@@ -1,6 +1,15 @@
 import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 import { getAdminSession } from "@/lib/admin-auth";
+import {
+  BLOG_COLUMNS,
+  BLOG_COLUMNS_LEGACY,
+  INTRO_MIGRATION_MESSAGE,
+  isMissingIntroColumn,
+  normalizeBlog,
+  parseIntroInput,
+  type BlogRecord,
+} from "@/lib/blogs";
 
 const SLUG_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
@@ -36,6 +45,11 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     }
     updates.slug = slug;
   }
+  const introInput = parseIntroInput(body.intro);
+  if (introInput.error) {
+    return NextResponse.json({ error: introInput.error }, { status: 400 });
+  }
+  if (introInput.intro !== undefined) updates.intro = introInput.intro;
   if (body.status === "published" || body.status === "draft") {
     updates.status = body.status;
     if (body.status === "draft") {
@@ -47,12 +61,16 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     }
   }
 
-  const { data, error } = await session.client
-    .from("blogs")
-    .update(updates)
-    .eq("id", id)
-    .select("id, slug, title, dek, category, body_md, reading_minutes, status, published_at, created_at, updated_at")
-    .single();
+  const update = (values: Record<string, unknown>, columns: string) =>
+    session.client.from("blogs").update(values).eq("id", id).select(columns).single();
+
+  let { data, error } = await update(updates, BLOG_COLUMNS);
+  if (isMissingIntroColumn(error)) {
+    // Migration 0007 not applied: save without the intro unless the editor wrote one.
+    if (introInput.intro) return NextResponse.json({ error: INTRO_MIGRATION_MESSAGE }, { status: 409 });
+    delete updates.intro;
+    ({ data, error } = await update(updates, BLOG_COLUMNS_LEGACY));
+  }
 
   if (error) {
     const duplicate = error.code === "23505";
@@ -62,10 +80,12 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     );
   }
 
+  const saved = normalizeBlog(data as unknown as BlogRecord);
+  revalidatePath("/blog");
   revalidatePath("/insights");
   revalidatePath("/");
-  if (data?.slug) revalidatePath(`/insights/${data.slug}`);
-  return NextResponse.json({ blog: data }, { status: 200 });
+  revalidatePath(`/blog/${saved.slug}`);
+  return NextResponse.json({ blog: saved }, { status: 200 });
 }
 
 export async function DELETE(_request: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -84,8 +104,9 @@ export async function DELETE(_request: Request, { params }: { params: Promise<{ 
     return NextResponse.json({ error: "Blog post not found or not deletable." }, { status: 404 });
   }
 
+  revalidatePath("/blog");
   revalidatePath("/insights");
   revalidatePath("/");
-  if (data?.slug) revalidatePath(`/insights/${data.slug}`);
+  if (data?.slug) revalidatePath(`/blog/${data.slug}`);
   return NextResponse.json({ ok: true }, { status: 200 });
 }

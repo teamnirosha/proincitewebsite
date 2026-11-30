@@ -120,6 +120,7 @@ export const MEDIA = {
   headerServices: { photo: "approachCorridor", position: "60% 50%", brief: "Services page header." },
   headerStandards: { photo: "editorialAtrium", position: "50% 38%", brief: "Standards & knowledge hub header." },
   headerInsights: { photo: "pillarAudits", position: "62% 50%", brief: "Insights header." },
+  headerBlog: { photo: "editorialAtrium", position: "55% 45%", brief: "Blog listing header." },
   headerAbout: { photo: "ctaAtrium", position: "68% 42%", brief: "About header." },
   headerContact: { photo: "heroPanoramic", position: "75% 45%", brief: "Contact header." },
   editorialFacade: { photo: "pillarAdvisory", position: "50% 50%", brief: "Services — delivery model figure." },

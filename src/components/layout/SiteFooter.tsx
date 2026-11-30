@@ -5,7 +5,7 @@ import { Container } from "@/components/ui/primitives";
 import { CATALOGUE } from "@/content/catalogue";
 import { PILLARS } from "@/content/pillars";
 import { DOMAINS } from "@/content/taxonomy";
-import { SITE } from "@/lib/site";
+import { CONTACT, SITE } from "@/lib/site";
 
 const linkClass = "link-underline text-mist transition-colors hover:text-paper";
 
@@ -42,6 +42,29 @@ export function SiteFooter() {
               <p className="mt-6 max-w-xs text-sm leading-relaxed">
                 Standards, assurance and capability for organizations in India and the United States.
               </p>
+              <dl className="mt-6 space-y-3 text-sm">
+                <div>
+                  <dt className="eyebrow text-mist-2">Phone</dt>
+                  <dd className="mt-1">
+                    <a href={CONTACT.telHref} className="link-underline font-medium text-paper transition-colors hover:text-signal-on-ink">
+                      {CONTACT.phoneDisplay}
+                    </a>
+                  </dd>
+                </div>
+                <div>
+                  <dt className="eyebrow text-mist-2">WhatsApp</dt>
+                  <dd className="mt-1">
+                    <a
+                      href={CONTACT.whatsappHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="link-underline font-medium text-paper transition-colors hover:text-signal-on-ink"
+                    >
+                      Chat on WhatsApp<span className="sr-only"> (opens in a new tab)</span>
+                    </a>
+                  </dd>
+                </div>
+              </dl>
             </div>
 
             <nav aria-label="Services" className="md:col-span-3">
@@ -80,6 +103,7 @@ export function SiteFooter() {
               <ul className="mt-5 space-y-3 text-sm">
                 <li><Link className={linkClass} href="/about">About</Link></li>
                 <li><Link className={linkClass} href="/insights">Insights</Link></li>
+                <li><Link className={linkClass} href="/blog">Blog</Link></li>
                 <li><Link className={linkClass} href="/contact">Contact</Link></li>
                 <li><Link className={linkClass} href="/privacy">Privacy</Link></li>
                 <li><Link className={linkClass} href="/credits">Image credits</Link></li>
@@ -89,7 +113,7 @@ export function SiteFooter() {
         </Container>
 
         <div className="relative border-t border-white/10">
-          <Container className="space-y-4 py-6 text-xs leading-relaxed text-mist-2">
+          <Container className="space-y-4 pt-6 pb-24 text-xs leading-relaxed text-mist-2 sm:pb-6">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
               <p>
                 © {SITE.copyrightYear} {SITE.name}. All rights reserved.

@@ -26,6 +26,17 @@ const INITIAL: EnquiryInput = {
   website: "",
 };
 
+function newSubmissionId(): string {
+  const c: Crypto = globalThis.crypto;
+  if (typeof c.randomUUID === "function") return c.randomUUID();
+  // RFC 4122 v4 fallback for browsers without randomUUID (e.g. non-HTTPS origins).
+  const b = c.getRandomValues(new Uint8Array(16));
+  b[6] = (b[6] & 0x0f) | 0x40;
+  b[8] = (b[8] & 0x3f) | 0x80;
+  const h = [...b].map((x) => x.toString(16).padStart(2, "0")).join("");
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+}
+
 const FIELD_ORDER: (keyof EnquiryInput)[] = ["name", "email", "organization", "role", "country", "interests", "timeline", "message", "consent"];
 
 /**
@@ -41,6 +52,8 @@ export function EnquiryForm() {
   const [submitted, setSubmitted] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const summaryRef = useRef<HTMLDivElement>(null);
+  /** One id per submission, reused across retries so the server can drop duplicates. */
+  const submissionId = useRef<string | null>(null);
   const resultRef = useRef<HTMLDivElement>(null);
   const uid = useId();
   const id = (k: string) => `${uid}-${k}`;
@@ -48,6 +61,8 @@ export function EnquiryForm() {
   const update = <K extends keyof EnquiryInput>(key: K, value: EnquiryInput[K]) => {
     const next = { ...values, [key]: value };
     setValues(next);
+    // Edited content is a new submission; an unchanged retry keeps its id.
+    submissionId.current = null;
     setSubmitted(false);
     setSubmitError(null);
     if (attempted) setErrors(validateEnquiry(next));
@@ -65,26 +80,30 @@ export function EnquiryForm() {
       return;
     }
 
+    if (submitting) return;
     setSubmitting(true);
+    submissionId.current ??= newSubmissionId();
     try {
       const res = await fetch("/api/enquiry", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(values),
+        body: JSON.stringify({ ...values, submission_id: submissionId.current, source_page: window.location.pathname }),
       });
-      const data = (await res.json().catch(() => ({}))) as { error?: string; errors?: EnquiryErrors };
-      if (!res.ok) {
+      const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string; errors?: EnquiryErrors };
+      // Success only when the server confirms the database write.
+      if (!res.ok || data.ok !== true) {
         if (data.errors) setErrors(data.errors);
         setSubmitError(data.error ?? "Unable to submit your enquiry right now.");
         setSubmitted(false);
         return;
       }
       setSubmitted(true);
+      submissionId.current = null;
       setValues(INITIAL);
       setAttempted(false);
       requestAnimationFrame(() => resultRef.current?.focus());
     } catch {
-      setSubmitError("Network error while sending your enquiry. Please try again.");
+      setSubmitError("We couldn't reach the server, so your enquiry was not sent. Check your connection and try again.");
       setSubmitted(false);
     } finally {
       setSubmitting(false);

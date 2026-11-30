@@ -1,9 +1,10 @@
 import { Suspense } from "react";
 import { Logo } from "@/components/brand/Logo";
-import { AdminDashboard, type EnquiryRecord } from "@/components/admin/AdminDashboard";
+import { AdminDashboard } from "@/components/admin/AdminDashboard";
 import { AdminLoginForm } from "@/components/admin/AdminLoginForm";
 import { getAdminSession } from "@/lib/admin-auth";
-import { BLOG_COLUMNS, type BlogRecord } from "@/lib/blogs";
+import { selectAdminBlogs } from "@/lib/blogs";
+import { selectAdminEnquiries } from "@/lib/enquiries-admin";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
@@ -53,11 +54,8 @@ async function AdminGate() {
   if (!session) return <LoginScreen />;
 
   const [enquiriesRes, blogsRes] = await Promise.all([
-    session.client
-      .from("enquiries")
-      .select("id, name, email, organization, role, country, interests, timeline, message, status, created_at")
-      .order("created_at", { ascending: false }),
-    session.client.from("blogs").select(BLOG_COLUMNS).order("updated_at", { ascending: false }),
+    selectAdminEnquiries(session.client),
+    selectAdminBlogs(session.client),
   ]);
 
   const loadErrors = [enquiriesRes.error && "enquiries", blogsRes.error && "blogs"].filter(Boolean) as string[];
@@ -65,8 +63,9 @@ async function AdminGate() {
   return (
     <AdminDashboard
       adminEmail={session.user.email ?? "Admin"}
-      initialEnquiries={(enquiriesRes.data ?? []) as EnquiryRecord[]}
-      initialBlogs={(blogsRes.data ?? []) as BlogRecord[]}
+      initialEnquiries={enquiriesRes.enquiries}
+      initialBlogs={blogsRes.blogs}
+      introSupported={blogsRes.introSupported}
       loadErrors={loadErrors}
     />
   );

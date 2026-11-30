@@ -1,8 +1,8 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { estimateReadingMinutes, inlineSegments, parseBlogMarkdown } from "@/lib/blog-markdown";
-import { mergeInsightCards } from "@/lib/insight-cards";
+import { estimateReadingMinutes, firstBlogImage, inlineSegments, parseBlogMarkdown, safeImageSrc } from "@/lib/blog-markdown";
+import { blogToListItem, mergeInsightCards } from "@/lib/insight-cards";
 import type { BlogRecord } from "@/lib/blogs";
 import { INSIGHTS, insightCards } from "@/content/insights";
 
@@ -70,6 +70,7 @@ describe("insight cards", () => {
     published_at,
     created_at: "2026-01-01T00:00:00Z",
     updated_at: "2026-01-02T00:00:00Z",
+    intro: null,
     ...extra,
   });
 
@@ -131,5 +132,104 @@ describe("seed articles (supabase/migrations/0004_seed_blogs.sql)", () => {
       expect(text, r.slug).not.toMatch(/proincite (issues|certifies|grants|awards)/);
       expect(text, r.slug).not.toMatch(/\b\d{2,3}\s?% of\b/); // "4% of worldwide turnover" is a legal ceiling, not a stat
     }
+  });
+});
+
+describe("blog images and listing", () => {
+  it("parses ![alt](url) lines into image blocks and rejects unsafe URLs", () => {
+    const [s] = parseBlogMarkdown(
+      [
+        "## Section",
+        "",
+        "![Team at work](https://example.com/a.jpg)",
+        "![Local](/images/b.png \"title\")",
+        "![Bad](javascript:alert(1))",
+        "![Proto-relative](//evil.example/x.png)",
+        "![Insecure](http://example.com/c.jpg)",
+      ].join("\n"),
+    );
+    const imgs = s.blocks.filter((b) => b.type === "img");
+    expect(imgs).toEqual([
+      { type: "img", src: "https://example.com/a.jpg", alt: "Team at work" },
+      { type: "img", src: "/images/b.png", alt: "Local" },
+    ]);
+    expect(safeImageSrc("data:image/png;base64,xx")).toBeNull();
+  });
+
+  it("uses the first body image as the featured image", () => {
+    expect(firstBlogImage("intro\n\n![First](https://x.test/1.jpg)\n\n![Second](https://x.test/2.jpg)")).toEqual({
+      src: "https://x.test/1.jpg",
+      alt: "First",
+    });
+    expect(firstBlogImage("no images here")).toBeNull();
+  });
+
+  it("maps posts to /blog URLs without inventing a featured image", () => {
+    const rec: BlogRecord = {
+      id: "1",
+      slug: "soc-2-readiness",
+      title: "t",
+      dek: "d",
+      category: "Attestation",
+      body_md: "## A\n\ntext",
+      reading_minutes: 4,
+      status: "published",
+      published_at: "2026-11-26T13:29:39.361436+00:00",
+      created_at: "2026-11-20T00:00:00Z",
+      updated_at: "2026-11-27T00:00:00Z",
+      intro: null,
+    };
+    const item = blogToListItem(rec);
+    expect(item.href).toBe("/blog/soc-2-readiness");
+    expect(item.date).toBe("2026-11-26");
+    expect(item.image).toBeNull();
+    expect(mergeInsightCards([], [rec])[0].href).toBe("/blog/soc-2-readiness");
+    expect(insightCards()[0].href).toBe(`/insights/${INSIGHTS[0].slug}`);
+  });
+});
+
+describe("expanded content (supabase/migrations/0007_expand_blogs_content.sql)", () => {
+  const seed = readFileSync(join(process.cwd(), "supabase/migrations/0004_seed_blogs.sql"), "utf8");
+  const upd = readFileSync(join(process.cwd(), "supabase/migrations/0007_expand_blogs_content.sql"), "utf8");
+  const seedRows = [
+    ...seed.matchAll(
+      /values \(\s*\$p\$([\s\S]*?)\$p\$,\s*\$p\$([\s\S]*?)\$p\$,\s*\$p\$([\s\S]*?)\$p\$,\s*\$p\$[\s\S]*?\$p\$,\s*\$p\$([\s\S]*?)\$p\$,\s*(\d+)/g,
+    ),
+  ].map((m) => ({ slug: m[1], title: m[2], dek: m[3], body: m[4], minutes: Number(m[5]) }));
+  const updates = [
+    ...upd.matchAll(
+      /title = \$p\$([\s\S]*?)\$p\$,\s*dek = \$p\$([\s\S]*?)\$p\$,\s*body_md = \$p\$([\s\S]*?)\$p\$,\s*reading_minutes = (\d+),\s*updated_at = now\(\)\s*where slug = \$p\$([\s\S]*?)\$p\$/g,
+    ),
+  ].map((m) => ({ title: m[1], dek: m[2], body: m[3], minutes: Number(m[4]), slug: m[5] }));
+
+  it("updates every seeded article with exactly the seed text", () => {
+    expect(updates.map((u) => u.slug).sort()).toEqual(seedRows.map((r) => r.slug).sort());
+    for (const u of updates) {
+      const s = seedRows.find((r) => r.slug === u.slug)!;
+      expect(u, u.slug).toEqual(s);
+    }
+  });
+
+  it("is idempotent and leaves publication fields alone", () => {
+    expect(upd.match(/and md5\(concat_ws\('\|', title, dek, body_md, reading_minutes::text\)\) <> '[0-9a-f]{32}';/g)).toHaveLength(updates.length);
+    expect(upd).not.toMatch(/published_at\s*=|status\s*=|\bdelete\b|\bdrop\b|\btruncate\b/i);
+  });
+
+  it("gives every article long-form structure: sections, sub-headings, lists and a takeaway", () => {
+    for (const r of seedRows) {
+      const sections = parseBlogMarkdown(r.body);
+      const content = sections.filter((s) => s.heading !== "Sources to check");
+      expect(content.length, r.slug).toBeGreaterThanOrEqual(5);
+      const blocks = sections.flatMap((s) => s.blocks.map((b) => b.type));
+      expect(blocks, r.slug).toEqual(expect.arrayContaining(["h3", "ul", "callout"]));
+      const words = r.body.split(/\s+/).length;
+      expect(words, r.slug).toBeGreaterThanOrEqual(750);
+      expect(words, r.slug).toBeLessThanOrEqual(1300);
+    }
+  });
+
+  it("does not repeat paragraphs across articles", () => {
+    const paras = seedRows.flatMap((r) => r.body.split(/\n\s*\n/).filter((p) => p.length > 80 && !p.startsWith("-")));
+    expect(new Set(paras).size).toBe(paras.length);
   });
 });

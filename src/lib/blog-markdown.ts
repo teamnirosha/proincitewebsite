@@ -10,6 +10,7 @@
  *   - item / * item           → bulleted list (one item per line)
  *   1. item                   → numbered list
  *   > text                    → callout / key takeaway
+ *   ![Alt text](https://…)    → figure (own line; https or site-relative URLs only)
  *   **bold**                  → strong text inside any block
  *   blank line                → paragraph break
  */
@@ -18,7 +19,9 @@ export type BlogBlock =
   | { type: "h3"; text: string }
   | { type: "ul"; items: string[] }
   | { type: "ol"; items: string[] }
-  | { type: "callout"; text: string };
+  | { type: "callout"; text: string }
+  | { type: "img"; src: string; alt: string }
+  | { type: "table"; headers: string[]; rows: string[][] };
 
 export interface ParsedBlogSection {
   heading: string;
@@ -35,6 +38,49 @@ export const headingId = (h: string) =>
 
 const BULLET = /^\s*[-*]\s+/;
 const NUMBERED = /^\s*\d+[.)]\s+/;
+const TABLE_SEP = /^\s*\|?\s*:?-{3,}:?(?:\s*\|\s*:?-{3,}:?)+\s*\|?\s*$/;
+/** `![alt](url)` or `![alt](url "title")` alone on a line. */
+const IMAGE = /^!\[([^\]]*)\]\(\s*(\S+?)(?:\s+"[^"]*")?\s*\)$/;
+
+function splitTableRow(line: string): string[] {
+  return line
+    .trim()
+    .replace(/^\|/, "")
+    .replace(/\|$/, "")
+    .split("|")
+    .map((cell) => cell.trim());
+}
+
+/**
+ * Only absolute https URLs or site-relative paths ("/images/x.jpg") are
+ * rendered, so a post body can never inject javascript:/data: URLs.
+ */
+export function safeImageSrc(raw: string): string | null {
+  const src = raw.trim();
+  if (src.startsWith("/") && !src.startsWith("//")) return src;
+  try {
+    const u = new URL(src);
+    return u.protocol === "https:" ? u.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
+function imageBlock(line: string): Extract<BlogBlock, { type: "img" }> | null {
+  const m = IMAGE.exec(line.trim());
+  if (!m) return null;
+  const src = safeImageSrc(m[2]);
+  return src ? { type: "img", src, alt: m[1].trim() } : null;
+}
+
+/** First valid image in a post body; used as the post's featured image when present. */
+export function firstBlogImage(bodyMd: string): { src: string; alt: string } | null {
+  for (const line of bodyMd.split(/\r?\n/)) {
+    const img = imageBlock(line);
+    if (img) return { src: img.src, alt: img.alt };
+  }
+  return null;
+}
 
 function toBlocks(chunk: string): { heading?: string; blocks: BlogBlock[] } {
   const lines = chunk.split(/\r?\n/).map((l) => l.trimEnd());
@@ -54,10 +100,23 @@ function toBlocks(chunk: string): { heading?: string; blocks: BlogBlock[] } {
     if (!line.trim()) {
       flush();
       i++;
+    } else if (imageBlock(line)) {
+      flush();
+      out.blocks.push(imageBlock(line)!);
+      i++;
     } else if (/^###\s+/.test(line)) {
       flush();
       out.blocks.push({ type: "h3", text: line.replace(/^###\s+/, "").trim() });
       i++;
+    } else if (line.includes("|") && i + 1 < lines.length && TABLE_SEP.test(lines[i + 1])) {
+      flush();
+      const headers = splitTableRow(line);
+      i += 2;
+      const rows: string[][] = [];
+      while (i < lines.length && lines[i].trim() && lines[i].includes("|")) {
+        rows.push(splitTableRow(lines[i++]));
+      }
+      out.blocks.push({ type: "table", headers, rows });
     } else if (BULLET.test(line) || NUMBERED.test(line)) {
       flush();
       const re = BULLET.test(line) ? BULLET : NUMBERED;
@@ -121,6 +180,6 @@ export function inlineSegments(text: string): { text: string; strong: boolean }[
 
 /** Words ÷ 220 wpm, rounded up, minimum one minute. */
 export function estimateReadingMinutes(bodyMd: string): number {
-  const words = bodyMd.replace(/[#>*\-]/g, " ").split(/\s+/).filter(Boolean).length;
+  const words = bodyMd.replace(/!\[[^\]]*\]\([^)]*\)/g, " ").replace(/[#>*\-]/g, " ").split(/\s+/).filter(Boolean).length;
   return Math.max(1, Math.ceil(words / 220));
 }

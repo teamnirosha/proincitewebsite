@@ -1,4 +1,5 @@
 import { Fragment } from "react";
+import { cx } from "@/components/ui/primitives";
 import { inlineSegments, type BlogBlock, type ParsedBlogSection } from "@/lib/blog-markdown";
 import { twoTone } from "@/lib/two-tone";
 
@@ -35,11 +36,61 @@ function Block({ block }: { block: BlogBlock }) {
         </List>
       );
     }
+    case "img":
+      return (
+        <figure className="my-10">
+          {/* Post images can live on any https host, so next/image remotePatterns cannot be known in advance. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={block.src}
+            alt={block.alt}
+            loading="lazy"
+            decoding="async"
+            referrerPolicy="no-referrer"
+            className="w-full rounded-2xl border border-line bg-paper-2 object-cover shadow-[var(--shadow-card)]"
+          />
+          {block.alt && <figcaption className="mt-3 text-sm text-ink-3">{block.alt}</figcaption>}
+        </figure>
+      );
     case "callout":
       return (
         <aside className="my-8 border-l-2 border-verdigris bg-verdigris-soft/50 px-5 py-4 text-[0.9375rem] leading-relaxed text-ink">
           <Inline text={block.text} />
         </aside>
+      );
+    case "table":
+      return (
+        <div className="my-8 overflow-x-auto rounded-2xl border border-line bg-white shadow-[var(--shadow-card)]">
+          <table className="w-full min-w-[28rem] border-collapse text-left text-[0.9375rem] leading-relaxed">
+            <thead>
+              <tr className="border-b border-line bg-paper-2/70">
+                {block.headers.map((h, i) => (
+                  <th
+                    key={i}
+                    scope="col"
+                    className="px-4 py-3 font-mono text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-ink-2"
+                  >
+                    <Inline text={h} />
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-rule">
+              {block.rows.map((row, ri) => (
+                <tr key={ri} className="transition-colors hover:bg-paper-2/40">
+                  {block.headers.map((_, ci) => (
+                    <td
+                      key={ci}
+                      className={cx("px-4 py-3 align-top text-ink-2", ci === 0 && "font-medium text-ink")}
+                    >
+                      <Inline text={row[ci] ?? ""} />
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       );
     default:
       return (

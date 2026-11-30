@@ -72,7 +72,7 @@ export function InsightsExplorer({ items }: { items: InsightCard[] }) {
           <div className="md:col-span-9">
             <Meta item={lead} tone="night" />
             <h2 className="mt-5 font-display text-headline font-light">
-              <Link href={`/insights/${lead.slug}`} className="after:absolute after:inset-0">
+              <Link href={lead.href} className="after:absolute after:inset-0">
                 {twoTone(lead.title)}
               </Link>
             </h2>
@@ -93,7 +93,7 @@ export function InsightsExplorer({ items }: { items: InsightCard[] }) {
               <article className="card-lift group relative flex h-full flex-col rounded-2xl border border-line bg-white p-7 shadow-[var(--shadow-card)]">
                 <Meta item={item} tone="ink" />
                 <h2 className="mt-4 font-display text-[1.5rem] leading-snug text-ink">
-                  <Link href={`/insights/${item.slug}`} className="after:absolute after:inset-0 after:rounded-2xl">
+                  <Link href={item.href} className="after:absolute after:inset-0 after:rounded-2xl">
                     {twoTone(item.title)}
                   </Link>
                 </h2>
