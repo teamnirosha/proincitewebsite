@@ -11,7 +11,7 @@ const CATEGORIES = [
   { id: "cmmi", label: "CMMI & Process" },
   { id: "ai-governance", label: "AI Governance" },
   { id: "privacy", label: "Privacy & DPDP" },
-  { id: "cybersecurity", label: "Cyber & Banking (RBI/SEBI)" },
+  { id: "cybersecurity", label: "Cyber & Banking" },
   { id: "iso", label: "ISO Standards" },
 ] as const;
 
@@ -52,10 +52,10 @@ export function UpdatesExplorer({ initialUpdates }: { initialUpdates: LatestUpda
 
   return (
     <div className="space-y-8">
-      {/* Filter and search toolbar */}
-      <div className="flex flex-col gap-4 rounded-2xl border border-line bg-white p-4 shadow-[var(--shadow-card)] sm:p-5 md:flex-row md:items-center md:justify-between">
-        {/* Category tabs */}
-        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+      {/* Clean editorial filter bar */}
+      <div className="flex flex-col gap-4 border-b border-rule pb-5 md:flex-row md:items-center md:justify-between">
+        {/* Category buttons */}
+        <div className="flex flex-wrap items-center gap-2">
           {CATEGORIES.map((cat) => {
             const isSelected = activeCategory === cat.id;
             return (
@@ -64,10 +64,10 @@ export function UpdatesExplorer({ initialUpdates }: { initialUpdates: LatestUpda
                 type="button"
                 onClick={() => setActiveCategory(cat.id)}
                 className={cx(
-                  "rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors",
+                  "rounded-full px-3.5 py-1.5 text-xs font-medium transition-all",
                   isSelected
                     ? "bg-ink text-paper shadow-sm"
-                    : "bg-paper-2 text-ink-2 hover:bg-rule hover:text-ink",
+                    : "text-ink-2 hover:bg-white hover:text-ink hover:shadow-sm",
                 )}
               >
                 {cat.label}
@@ -76,14 +76,14 @@ export function UpdatesExplorer({ initialUpdates }: { initialUpdates: LatestUpda
           })}
         </div>
 
-        {/* Search input */}
-        <div className="relative min-w-[220px] max-w-sm">
+        {/* Minimal Search input */}
+        <div className="relative min-w-[220px] max-w-xs">
           <input
             type="search"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search circulars, CMMI, ISO..."
-            className="w-full rounded-full border border-line bg-canvas px-4 py-1.5 text-xs text-ink placeholder:text-ink-3 focus:border-ink focus:outline-none"
+            placeholder="Search circulars or standards…"
+            className="w-full rounded-full border border-line bg-white px-4 py-1.5 text-xs text-ink placeholder:text-ink-3 transition-colors focus:border-ink focus:outline-none"
           />
           {searchQuery && (
             <button
@@ -97,57 +97,32 @@ export function UpdatesExplorer({ initialUpdates }: { initialUpdates: LatestUpda
         </div>
       </div>
 
-      {/* Results count banner */}
-      <div className="flex items-center justify-between text-xs text-ink-3">
-        <p className="font-mono uppercase tracking-wider">
-          Showing {filteredUpdates.length} of {initialUpdates.length} regulatory advisories
-        </p>
-        {(activeCategory !== "all" || searchQuery) && (
-          <button
-            type="button"
-            onClick={() => {
-              setActiveCategory("all");
-              setSearchQuery("");
-            }}
-            className="text-signal hover:underline"
-          >
-            Reset filters
-          </button>
-        )}
-      </div>
-
-      {/* Updates Cards List */}
+      {/* Clean list of advisories */}
       {filteredUpdates.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-rule-strong bg-white/50 p-12 text-center">
+        <div className="rounded-2xl border border-dashed border-rule-strong bg-white/40 p-12 text-center">
           <p className="font-display text-lg text-ink">No updates found matching your filter.</p>
           <p className="mt-2 text-xs text-ink-3">Try choosing another category or clearing your search query.</p>
         </div>
       ) : (
-        <div className="space-y-5">
+        <div className="space-y-6">
           {filteredUpdates.map((update) => {
             const isExpanded = expandedSlug === update.slug;
             return (
               <article
                 key={update.slug}
-                className="card-lift relative rounded-2xl border border-line bg-white p-6 shadow-[var(--shadow-card)] transition-all duration-300 sm:p-8"
+                className="card-lift relative rounded-2xl border border-line bg-white p-6 shadow-[var(--shadow-card)] transition-all sm:p-8"
               >
-                {/* Meta header bar */}
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-rule pb-4">
-                  <div className="flex flex-wrap items-center gap-2.5">
-                    <span className="inline-flex items-center rounded-md bg-night px-2.5 py-1 font-mono text-[0.625rem] font-semibold uppercase tracking-wider text-paper">
-                      {update.issuer}
-                    </span>
-                    <span className="inline-flex items-center rounded-md bg-paper-2 px-2.5 py-1 font-mono text-[0.625rem] font-medium uppercase tracking-wider text-ink-2">
-                      {update.categoryLabel}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-3 text-xs text-ink-3">
-                    <span className="font-mono text-[0.6875rem]">{formatUpdateDate(update.publishedDate)}</span>
-                  </div>
+                {/* Meta row: Clean text without boxed pills */}
+                <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-[0.6875rem] uppercase tracking-[0.08em] text-ink-3">
+                  <span className="font-semibold text-signal">{update.issuer}</span>
+                  <span aria-hidden="true">·</span>
+                  <span>{update.categoryLabel}</span>
+                  <span aria-hidden="true">·</span>
+                  <time dateTime={update.publishedDate}>{formatUpdateDate(update.publishedDate)}</time>
                 </div>
 
                 {/* Title */}
-                <h2 className="mt-4 font-display text-xl leading-snug text-ink sm:text-2xl">
+                <h2 className="mt-3 font-display text-xl font-light leading-snug text-ink sm:text-[1.4375rem]">
                   {twoTone(update.title)}
                 </h2>
 
@@ -156,38 +131,37 @@ export function UpdatesExplorer({ initialUpdates }: { initialUpdates: LatestUpda
                   {update.summary}
                 </p>
 
-                {/* Effective deadline banner if present */}
-                {update.effectiveDeadline && (
-                  <div className="mt-4 flex items-center gap-2.5 rounded-lg border border-signal/20 bg-signal/5 px-3.5 py-2 text-xs text-signal">
-                    <span className="font-bold">⏰ Compliance Timeline:</span>
-                    <span className="font-medium text-ink-2">{update.effectiveDeadline}</span>
+                {/* Minimalist Scope & Timeline strip (clean border-left accent instead of boxes) */}
+                {(update.effectiveDeadline || update.affectedEntities.length > 0) && (
+                  <div className="mt-4.5 space-y-1.5 border-l-2 border-signal/40 pl-3.5 text-xs">
+                    {update.effectiveDeadline && (
+                      <p className="leading-snug text-ink">
+                        <span className="font-mono text-[0.6875rem] font-semibold uppercase tracking-wider text-signal">
+                          Timeline:
+                        </span>{" "}
+                        <span className="font-medium text-ink-2">{update.effectiveDeadline}</span>
+                      </p>
+                    )}
+                    {update.affectedEntities.length > 0 && (
+                      <p className="leading-snug text-ink-3">
+                        <span className="font-mono text-[0.6875rem] font-semibold uppercase tracking-wider text-ink-2">
+                          Scope:
+                        </span>{" "}
+                        <span>{update.affectedEntities.join(" · ")}</span>
+                      </p>
+                    )}
                   </div>
                 )}
 
-                {/* Affected entities tags */}
-                <div className="mt-4 flex flex-wrap items-center gap-2">
-                  <span className="font-mono text-[0.625rem] font-semibold uppercase tracking-wider text-ink-3">
-                    Affected Scope:
-                  </span>
-                  {update.affectedEntities.map((entity, i) => (
-                    <span
-                      key={i}
-                      className="rounded-full border border-line bg-paper px-2.5 py-0.5 text-[0.6875rem] text-ink-2"
-                    >
-                      {entity}
-                    </span>
-                  ))}
-                </div>
-
                 {/* Expandable Key Changes & Action Required */}
                 {isExpanded && (
-                  <div className="mt-6 space-y-5 rounded-xl border border-rule bg-canvas/60 p-5 text-sm">
+                  <div className="mt-6 grid gap-6 border-t border-rule pt-6 sm:grid-cols-2">
                     {/* Key regulatory changes */}
                     <div>
-                      <h3 className="font-mono text-[0.6875rem] font-semibold uppercase tracking-wider text-ink">
+                      <p className="font-mono text-[0.6875rem] font-semibold uppercase tracking-wider text-signal">
                         Key Regulatory &amp; Model Changes
-                      </h3>
-                      <ul className="mt-2.5 space-y-2">
+                      </p>
+                      <ul className="mt-3 space-y-2">
                         {update.keyChanges.map((change, i) => (
                           <li key={i} className="flex items-start gap-2.5 text-xs leading-relaxed text-ink-2">
                             <span className="mt-1 size-1.5 shrink-0 rounded-full bg-signal" aria-hidden="true" />
@@ -198,11 +172,11 @@ export function UpdatesExplorer({ initialUpdates }: { initialUpdates: LatestUpda
                     </div>
 
                     {/* Action required */}
-                    <div className="border-t border-rule pt-4">
-                      <h3 className="font-mono text-[0.6875rem] font-semibold uppercase tracking-wider text-ink">
+                    <div>
+                      <p className="font-mono text-[0.6875rem] font-semibold uppercase tracking-wider text-ink">
                         Recommended Immediate Action
-                      </h3>
-                      <ul className="mt-2.5 space-y-2">
+                      </p>
+                      <ul className="mt-3 space-y-2">
                         {update.actionRequired.map((action, i) => (
                           <li key={i} className="flex items-start gap-2.5 text-xs leading-relaxed text-ink">
                             <span className="font-mono text-signal">✓</span>
@@ -214,14 +188,14 @@ export function UpdatesExplorer({ initialUpdates }: { initialUpdates: LatestUpda
                   </div>
                 )}
 
-                {/* Footer action bar */}
+                {/* Clean Footer Bar */}
                 <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-rule pt-4">
                   <button
                     type="button"
                     onClick={() => setExpandedSlug(isExpanded ? null : update.slug)}
                     className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink transition-colors hover:text-signal"
                   >
-                    <span>{isExpanded ? "Hide advisory details" : "Read key changes & action plan"}</span>
+                    <span>{isExpanded ? "Hide details" : "Read key changes & action plan"}</span>
                     <span className="text-signal">{isExpanded ? "▲" : "▼"}</span>
                   </button>
 
@@ -233,12 +207,12 @@ export function UpdatesExplorer({ initialUpdates }: { initialUpdates: LatestUpda
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-1 text-xs text-ink-3 transition-colors hover:text-ink"
                       >
-                        Official announcement <ArrowIcon className="size-3 -rotate-45" />
+                        Official circular <ArrowIcon className="size-3 -rotate-45" />
                       </a>
                     )}
                     <Link
                       href="/contact"
-                      className="inline-flex items-center gap-1.5 rounded-full bg-ink px-3.5 py-1.5 text-xs font-medium text-paper transition-colors hover:bg-signal"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-ink px-4 py-1.5 text-xs font-medium text-paper transition-colors hover:bg-signal"
                     >
                       Discuss readiness <ArrowIcon className="size-3" />
                     </Link>
