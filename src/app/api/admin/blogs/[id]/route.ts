@@ -1,4 +1,4 @@
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 import { getAdminSession } from "@/lib/admin-auth";
 import {
@@ -81,6 +81,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   }
 
   const saved = normalizeBlog(data as unknown as BlogRecord);
+  revalidateTag("blogs", { expire: 0 });
   revalidatePath("/blog");
   revalidatePath("/insights");
   revalidatePath("/");
@@ -104,6 +105,7 @@ export async function DELETE(_request: Request, { params }: { params: Promise<{ 
     return NextResponse.json({ error: "Blog post not found or not deletable." }, { status: 404 });
   }
 
+  revalidateTag("blogs", { expire: 0 });
   revalidatePath("/blog");
   revalidatePath("/insights");
   revalidatePath("/");

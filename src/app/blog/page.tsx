@@ -1,5 +1,5 @@
+import { cacheLife, cacheTag } from "next/cache";
 import Link from "next/link";
-import { connection } from "next/server";
 import { Suspense, type ReactNode } from "react";
 import { BlogGrid } from "@/components/blog/BlogGrid";
 import { PageHeader } from "@/components/layout/PageShell";
@@ -25,14 +25,16 @@ export const metadata = pageMetadata({
 
 /**
  * Published posts from the Supabase `blogs` table (the same table /admin
- * writes to). Read per request, so a post published in /admin appears here on
- * the next visit without a rebuild.
+ * writes to). Cached via `use cache` (`blogs` tag) so /blog loads instantly,
+ * and invalidated on publish/edit/delete in /admin.
  */
 async function BlogIndex() {
-  await connection();
+  "use cache";
+  cacheTag("blogs");
   const { blogs, status } = await fetchPublishedBlogs();
 
   if (status !== "ok") {
+    cacheLife({ revalidate: 5, expire: 10 });
     return (
       <StateCard
         title="The blog is temporarily unavailable"
@@ -46,6 +48,8 @@ async function BlogIndex() {
       </StateCard>
     );
   }
+
+  cacheLife("hours");
 
   if (blogs.length === 0) {
     return (

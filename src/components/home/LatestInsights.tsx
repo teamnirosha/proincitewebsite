@@ -1,9 +1,9 @@
+import { cacheLife, cacheTag } from "next/cache";
 import Link from "next/link";
-import { connection } from "next/server";
 import { Suspense } from "react";
 import { ArrowIcon, ButtonLink, Container, Eyebrow } from "@/components/ui/primitives";
 import { insightCards } from "@/content/insights";
-import { getPublishedBlogs } from "@/lib/blogs";
+import { fetchPublishedBlogs } from "@/lib/blogs";
 import { formatInsightDate, mergeInsightCards, type InsightCard } from "@/lib/insight-cards";
 import { twoTone } from "@/lib/two-tone";
 
@@ -40,8 +40,11 @@ function Cards({ items }: { items: InsightCard[] }) {
 }
 
 async function LatestCards() {
-  await connection();
-  const blogs = await getPublishedBlogs(LIMIT);
+  "use cache";
+  cacheTag("blogs");
+  const { blogs, status } = await fetchPublishedBlogs(LIMIT);
+  if (status === "ok") cacheLife("hours");
+  else cacheLife({ revalidate: 5, expire: 10 });
   // Falls back to the static field guides when Supabase has no published posts.
   const items = blogs.length ? mergeInsightCards([], blogs) : insightCards();
   return <Cards items={items.slice(0, LIMIT)} />;

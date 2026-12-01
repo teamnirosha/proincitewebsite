@@ -132,25 +132,64 @@ export function BlogGrid({ items }: { items: BlogListItem[] }) {
           .toArray<HTMLElement>("[data-blog-card]:not([data-blog-shown])", root.current)
           .filter((el) => el.getClientRects().length > 0);
         if (!fresh.length) return;
-        gsap.set(fresh, { autoAlpha: 0, y: 28 });
-        ScrollTrigger.batch(fresh, {
-          start: "top 92%",
-          once: true,
-          onEnter: (batch) =>
-            gsap.to(batch, {
-              autoAlpha: 1,
+
+        const revealBelow = (batch: HTMLElement[]) => {
+          gsap.to(batch, {
+            opacity: 1,
+            y: 0,
+            duration: 0.6,
+            ease: "power3.out",
+            stagger: 0.06,
+            clearProps: "transform,opacity",
+            onComplete: () => batch.forEach((el) => el.setAttribute("data-blog-shown", "")),
+          });
+        };
+
+        const viewportCut = window.innerHeight * 0.98;
+        const immediate: HTMLElement[] = [];
+        const belowFold: HTMLElement[] = [];
+
+        for (const el of fresh) {
+          if (el.getBoundingClientRect().top <= viewportCut) {
+            immediate.push(el);
+          } else {
+            belowFold.push(el);
+          }
+        }
+
+        // Never hide cards already in or above the viewport behind ScrollTrigger.
+        if (immediate.length) {
+          gsap.fromTo(
+            immediate,
+            { y: 14 },
+            {
               y: 0,
-              duration: 0.8,
+              duration: 0.45,
               ease: "power3.out",
-              stagger: 0.08,
-              clearProps: "transform,opacity,visibility",
-              onComplete: () => batch.forEach((el) => el.setAttribute("data-blog-shown", "")),
-            }),
-        });
+              stagger: 0.05,
+              clearProps: "transform",
+              onComplete: () => immediate.forEach((el) => el.setAttribute("data-blog-shown", "")),
+            },
+          );
+        }
+
+        if (belowFold.length) {
+          gsap.set(belowFold, { opacity: 0, y: 22 });
+          ScrollTrigger.batch(belowFold, {
+            start: "top 96%",
+            once: true,
+            onEnter: (batch) => revealBelow(batch as HTMLElement[]),
+            onEnterBack: (batch) => revealBelow(batch as HTMLElement[]),
+          });
+        }
       });
-      // New cards change the page height; re-measure triggers below the grid.
-      ScrollTrigger.refresh();
-      return () => mm.revert();
+
+      // New cards change the page height; re-measure triggers after layout settles.
+      const raf = requestAnimationFrame(() => ScrollTrigger.refresh());
+      return () => {
+        cancelAnimationFrame(raf);
+        mm.revert();
+      };
     },
     { scope: root, dependencies: [active, visible], revertOnUpdate: false },
   );

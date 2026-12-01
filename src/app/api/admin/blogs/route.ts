@@ -1,4 +1,4 @@
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 import { getAdminSession } from "@/lib/admin-auth";
 import {
@@ -96,6 +96,7 @@ export async function POST(request: Request) {
     );
   }
 
+  revalidateTag("blogs", { expire: 0 });
   revalidatePath("/blog");
   revalidatePath("/insights");
   revalidatePath("/");
