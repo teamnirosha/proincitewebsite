@@ -4,6 +4,7 @@
  * classification (certifiable standard, guidance, attestation, or law).
  */
 import { ENTRY_BRIEFS } from "./entry-briefs";
+import { EXTENDED_DEPTH } from "./entry-depth";
 
 export interface EntryDetail {
   context: string;
@@ -366,6 +367,7 @@ const DEPTH: Record<string, Depth> = {
     structure: [
       { label: "Extended ISO/IEC 27002 guidance", detail: "Additional PII-protection guidance on existing information security controls." },
       { label: "PII protection annex", detail: "Additional controls organized around privacy principles, for example customer instructions, sub-processor disclosure, return and deletion of data, and breach notification." },
+      { label: "Use within an ISMS", detail: "No separate certificate: the controls are usually added to an ISO/IEC 27001 Statement of Applicability and assessed as part of that certification audit." },
     ],
     approach: [
       { title: "Processing inventory", detail: "Identify which customer PII is processed, where and by whom." },
@@ -529,6 +531,7 @@ const DEPTH: Record<string, Depth> = {
     structure: [
       { label: "Clauses 4–7 and 9–10", detail: "The common management-system requirements: context, leadership, planning, support, evaluation and improvement." },
       { label: "Clause 8 — Operation", detail: "Business impact analysis and risk assessment, continuity strategies and solutions, plans and procedures, an exercise programme, and evaluation of continuity documentation and capabilities." },
+      { label: "Supporting guidance", detail: "Companion documents such as ISO 22313 (guidance on using ISO 22301) and ISO/TS 22317 (business impact analysis) help with interpretation but are not audited themselves." },
     ],
     approach: [
       { title: "Impact analysis", detail: "Prioritize activities and set recovery timeframes and dependencies." },
@@ -548,6 +551,7 @@ const DEPTH: Record<string, Depth> = {
     structure: [
       { label: "Clauses 4–7 and 9–10", detail: "The common management-system requirements, including a service management plan." },
       { label: "Clause 8 — Operation", detail: "Service portfolio; relationship and agreement; supply and demand; service design, build and transition; resolution and fulfilment; and service assurance." },
+      { label: "Other parts of the series", detail: "ISO/IEC 20000-1 is the only certifiable part; other parts of the ISO/IEC 20000 series give guidance on application and scope definition." },
     ],
     approach: [
       { title: "Service catalogue", detail: "Define services, components, owners and dependencies." },
@@ -646,11 +650,23 @@ const DEPTH: Record<string, Depth> = {
   },
 };
 
-/** Full details where written, otherwise the subject-specific brief. */
+/** Brief (context, applicability, scope) merged with its domain depth file. */
+function fromBrief(slug: string): EntryDetail {
+  const brief = ENTRY_BRIEFS[slug];
+  const depth = EXTENDED_DEPTH[slug];
+  if (!depth) return brief;
+  const { moreFocus = [], ...rest } = depth;
+  return { ...brief, ...rest, keyFocus: [...brief.keyFocus, ...moreFocus] };
+}
+
+/** Full details for every catalogue entry. */
 export const ENTRY_DETAILS: Record<string, EntryDetail> = {
-  ...ENTRY_BRIEFS,
+  ...Object.fromEntries(Object.keys(ENTRY_BRIEFS).map((slug) => [slug, fromBrief(slug)])),
   ...Object.fromEntries(Object.entries(BASE).map(([slug, base]) => [slug, { ...base, ...DEPTH[slug] }])),
 };
 
 /** Slugs that carry full first-principles depth. */
-export const DEEP_ENTRY_SLUGS = Object.keys(DEPTH);
+export const DEEP_ENTRY_SLUGS = [
+  ...Object.keys(DEPTH),
+  ...Object.keys(EXTENDED_DEPTH).filter((slug) => ENTRY_BRIEFS[slug] && !DEPTH[slug]),
+];

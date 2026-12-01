@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ENTRY_BY_SLUG } from "@/content/catalogue";
+import { CATALOGUE, ENTRY_BY_SLUG } from "@/content/catalogue";
 import { DEEP_ENTRY_SLUGS, ENTRY_DETAILS } from "@/content/entry-details";
 import { overviewMindmap, serviceMindmap } from "@/content/mindmaps";
 import { PILLARS } from "@/content/pillars";
@@ -51,6 +51,35 @@ describe("entry details", () => {
       expect(d.approach?.length, slug).toBeGreaterThan(2);
       expect(d.outcomes?.length, slug).toBeGreaterThan(0);
     }
+  });
+
+  it("gives every catalogue entry every detail section", () => {
+    for (const e of CATALOGUE) {
+      const d = ENTRY_DETAILS[e.slug];
+      expect(DEEP_ENTRY_SLUGS, e.slug).toContain(e.slug);
+      expect(d.keyFocus.length, `${e.slug} keyFocus`).toBeGreaterThanOrEqual(4);
+      expect(d.keyFocus.length, `${e.slug} keyFocus`).toBeLessThanOrEqual(6);
+      expect(d.deliverables?.length, `${e.slug} deliverables`).toBeGreaterThanOrEqual(4);
+      expect(d.deliverables?.length, `${e.slug} deliverables`).toBeLessThanOrEqual(6);
+      expect(d.structure?.length, `${e.slug} structure`).toBeGreaterThanOrEqual(3);
+      expect(d.structure?.length, `${e.slug} structure`).toBeLessThanOrEqual(6);
+      expect(d.approach?.length, `${e.slug} approach`).toBeGreaterThanOrEqual(4);
+      expect(d.approach?.length, `${e.slug} approach`).toBeLessThanOrEqual(5);
+      expect(d.outcomes?.length, `${e.slug} outcomes`).toBeGreaterThanOrEqual(2);
+      expect(d.outcomes?.length, `${e.slug} outcomes`).toBeLessThanOrEqual(4);
+    }
+  });
+
+  it("keeps entry detail copy free of authority claims and invented rates", () => {
+    const text = JSON.stringify(ENTRY_DETAILS);
+    expect(text).not.toMatch(/proincite (issues|certifies|grants|awards)/i);
+    expect(text).not.toMatch(/\b(we|proincite) (certif(y|ies)|issue[sd]? (the )?certificates?|accredit)/i);
+    expect(text).not.toMatch(/\b\d{2,3}\s?%/);
+  });
+
+  it("does not reuse a foundation paragraph between entries", () => {
+    const foundations = Object.values(ENTRY_DETAILS).map((d) => d.foundation);
+    expect(new Set(foundations).size).toBe(foundations.length);
   });
 });
 
