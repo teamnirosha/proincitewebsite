@@ -32,14 +32,14 @@ export default function ServicesPage() {
             Scoped separately, <em>delivered as one program</em>
           </h2>
         </div>
-        <ol data-reveal-stagger className="space-y-5">
+        <ol data-reveal-stagger className="space-y-4 sm:space-y-5">
           {PILLARS.map((p) => (
             <li
               key={p.slug}
-              className="card-lift group grid gap-8 overflow-hidden rounded-2xl border border-line bg-white p-7 md:grid-cols-12 md:p-10"
+              className="card-lift group grid gap-4 overflow-hidden rounded-2xl border border-line bg-white p-5 sm:p-7 md:grid-cols-12 md:gap-8 md:p-10"
             >
-              <div className="flex items-start gap-5 md:col-span-6">
-                <PillarGlyph pillar={p.slug} className="size-14 shrink-0 text-ink" />
+              <div className="flex items-start gap-4 sm:gap-5 md:col-span-6">
+                <PillarGlyph pillar={p.slug} className="size-11 shrink-0 text-ink sm:size-14" />
                 <div>
                   <span className="font-mono text-xs text-signal">{p.index}</span>
                   <h3 className="mt-2 font-display text-title text-ink [&_em]:text-signal">
@@ -47,21 +47,23 @@ export default function ServicesPage() {
                       {twoTone(p.name)}
                     </Link>
                   </h3>
-                  <p className="mt-2 font-display text-lg text-ink-3 italic">{p.tagline}</p>
-                  <p className="mt-5 leading-relaxed text-ink-2">{p.description}</p>
+                  <p className="mt-2 font-display text-base text-ink-3 italic sm:text-lg">{p.tagline}</p>
+                  <p className="mt-5 hidden leading-relaxed text-ink-2 md:block">{p.description}</p>
                 </div>
               </div>
               <div className="md:col-span-5 md:col-start-8">
-                <p className="eyebrow text-ink-3">Typical engagements</p>
-                <ul className="mt-4 divide-y divide-rule border-y border-rule">
-                  {p.engagements.map((e) => (
-                    <li key={e.title} className="flex items-center gap-3 py-3 text-[0.9375rem]">
-                      <span className="size-1.5 shrink-0 rounded-full bg-signal" aria-hidden="true" />
-                      {e.title}
-                    </li>
-                  ))}
-                </ul>
-                <p className="mt-6 inline-flex items-center gap-2 text-sm font-medium transition-colors group-hover:text-signal">
+                <div className="hidden md:block">
+                  <p className="eyebrow text-ink-3">Typical engagements</p>
+                  <ul className="mt-4 divide-y divide-rule border-y border-rule">
+                    {p.engagements.map((e) => (
+                      <li key={e.title} className="flex items-center gap-3 py-3 text-[0.9375rem]">
+                        <span className="size-1.5 shrink-0 rounded-full bg-signal" aria-hidden="true" />
+                        {e.title}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <p className="mt-1 inline-flex items-center gap-2 text-sm font-medium transition-colors group-hover:text-signal md:mt-6">
                   Explore {p.name.toLowerCase()} <ArrowIcon className="size-4 transition-transform group-hover:translate-x-1" />
                 </p>
               </div>
