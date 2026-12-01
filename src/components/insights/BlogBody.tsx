@@ -38,7 +38,7 @@ function Block({ block }: { block: BlogBlock }) {
     }
     case "img":
       return (
-        <figure className="my-10">
+        <figure className="my-6 sm:my-8">
           {/* Post images can live on any https host, so next/image remotePatterns cannot be known in advance. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
@@ -47,7 +47,7 @@ function Block({ block }: { block: BlogBlock }) {
             loading="lazy"
             decoding="async"
             referrerPolicy="no-referrer"
-            className="w-full rounded-2xl border border-line bg-paper-2 object-cover shadow-[var(--shadow-card)]"
+            className="max-h-[15rem] w-full rounded-2xl border border-line bg-paper-2 object-cover shadow-[var(--shadow-card)] sm:max-h-[24rem]"
           />
           {block.alt && <figcaption className="mt-3 text-sm text-ink-3">{block.alt}</figcaption>}
         </figure>

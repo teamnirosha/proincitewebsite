@@ -88,7 +88,7 @@ export default async function InsightPage({ params }: PageProps<"/insights/[slug
         <p className="mt-8 font-mono text-xs text-mist-2">Last reviewed {formatDate(insight.reviewed)}</p>
       </PageHeader>
 
-      <Container className="grid gap-14 py-14 md:py-20 lg:grid-cols-12">
+      <Container className="grid gap-10 pt-4 pb-14 md:gap-14 md:pt-6 md:pb-20 lg:grid-cols-12">
         <article className="prose-editorial max-w-[68ch] lg:col-span-7">
           {insight.sections.map((s) => (
             <section key={s.heading} data-reveal>

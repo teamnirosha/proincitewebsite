@@ -82,7 +82,7 @@ export function BlogArticle({ blog, more }: { blog: BlogRecord; more: BlogRecord
         </p>
       </PageHeader>
 
-      <Container className="grid gap-14 py-14 md:py-20 lg:grid-cols-12">
+      <Container className="grid gap-10 pt-4 pb-14 md:gap-14 md:pt-6 md:pb-20 lg:grid-cols-12">
         <div className="min-w-0 lg:col-span-7">
           <div className="max-w-[68ch]">
             <BlogIntro text={blog.intro} />

@@ -309,6 +309,10 @@
     color: var(--color-ink);
     scroll-margin-top: 7rem;
   }
+  .prose-editorial > section:first-child > h2:first-child,
+  .prose-editorial > h2:first-child {
+    margin-top: 0;
+  }
   .prose-editorial h3 {
     clear: both;
     margin-top: 1.8em;

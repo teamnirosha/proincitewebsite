@@ -136,7 +136,7 @@ export default function BlogPage() {
         lede="Practical articles from Proincite for compliance leads, CISOs, quality heads and delivery leaders."
       />
 
-      <Container className="py-14 md:py-20">
+      <Container className="pt-4 pb-14 md:pt-8 md:pb-20">
         <section aria-labelledby="blog-intro" className="mb-14 grid gap-8 border-b border-rule pb-12 md:mb-16 lg:grid-cols-12 lg:gap-12" data-reveal>
           <div className="lg:col-span-6">
             <h2 id="blog-intro" className="font-display text-title">
